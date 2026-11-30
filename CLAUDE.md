@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Totem de Recarga da Carteirinha da UFMG. Dois pacotes npm independentes, cada um com seu `package-lock.json`: `backend/` (API Express) e `frontend/` (Next.js). O `package.json` da raiz só existe para o Husky.
+Totem de Recarga da Carteirinha da UFMG. Node 26 LTS (`.nvmrc`), Next 16, React 19. Dois pacotes npm independentes, cada um com seu `package-lock.json`: `backend/` (API Express) e `frontend/` (Next.js). O `package.json` da raiz só existe para o Husky.
 
 Plano de atualização: @docs/plano-ai-first.md
 Padrões de código: @CODING_STANDARDS.md
@@ -12,9 +12,9 @@ Rode dentro de `backend/` ou de `frontend/`:
 | Comando | backend | frontend |
 |---|---|---|
 | `npm run dev` | nodemon: recompila e reinicia na porta 3001 | `next dev` na porta 3000 |
-| `npm run lint` | ESLint + `prettier --check` | `next lint` + `prettier --check` |
+| `npm run lint` | ESLint 9 + `prettier --check` | ESLint 9 + `prettier --check` |
 | `npm run format` | `prettier --write src` | `prettier --write src` |
-| `npm run typecheck` | `tsc --noEmit` | `tsc --noEmit` |
+| `npm run typecheck` | `tsc --noEmit` | `next typegen && tsc --noEmit` |
 | `npm test` | Vitest (a partir da Fase 1) | Vitest (a partir da Fase 1) |
 
 O pre-commit (Husky) roda `gitleaks protect --staged`. O `gitleaks` precisa estar instalado (`winget install Gitleaks.Gitleaks`).

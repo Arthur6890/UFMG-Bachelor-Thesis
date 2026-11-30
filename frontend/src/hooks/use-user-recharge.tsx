@@ -1,17 +1,9 @@
-import { User } from '@/interface/user';
-import React, { useEffect, useState } from 'react';
+import { useMemo } from 'react';
+import { useLocalStorageItem } from './use-local-storage-item';
 
 const useUserRecharge = () => {
-	const [userRecharge, setUserRecharge] = useState('');
-
-	useEffect(() => {
-		const data = localStorage.getItem('userRecharge');
-		if (data) {
-			setUserRecharge(JSON.parse(data));
-		}
-	}, []);
-
-	return userRecharge;
+	const data = useLocalStorageItem('userRecharge');
+	return useMemo<string>(() => (data ? JSON.parse(data) : ''), [data]);
 };
 
 export default useUserRecharge;
