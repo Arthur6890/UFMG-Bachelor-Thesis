@@ -23,22 +23,41 @@ describe('applyRecharge', () => {
 	it('rejeita valor acima do limite', () => {
 		expect(applyRecharge(1000, 50001)).toEqual({ ok: false, error: 'ABOVE_LIMIT' });
 	});
+
+	it.each([
+		['NaN', NaN],
+		['não inteiro', 10.5],
+	])('rejeita saldo atual %s (dado ruim no banco)', (_label, balanceCents) => {
+		expect(applyRecharge(balanceCents, 500)).toEqual({ ok: false, error: 'INVALID_BALANCE' });
+	});
 });
 
 describe('reaisToCents', () => {
 	it.each([
 		['25', 2500],
 		['0.29', 29],
-		['-5', -500],
+		['25.5', 2550],
+		['25,50', 2550],
+		['0,05', 5],
+		['500', 50000],
 	])('converte %s reais em %i centavos', (reais, cents) => {
 		expect(reaisToCents(reais)).toBe(cents);
 	});
 
-	it('não arredonda frações de centavo, para que applyRecharge as rejeite', () => {
-		expect(Number.isInteger(reaisToCents('10.005'))).toBe(false);
-	});
-
-	it('devolve NaN para texto que não é número', () => {
-		expect(reaisToCents('abc')).toBeNaN();
+	it.each([
+		'abc',
+		'',
+		' 5 ',
+		'-5',
+		'+5',
+		'0x10',
+		'0b11',
+		'1e9',
+		'10.005',
+		'25,',
+		',50',
+		'1.000,00',
+	])('devolve NaN para formato inválido: %j', (reais) => {
+		expect(reaisToCents(reais)).toBeNaN();
 	});
 });
