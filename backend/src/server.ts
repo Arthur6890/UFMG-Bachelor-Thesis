@@ -2,9 +2,10 @@ import express from 'express';
 import sectionRoutes from './routes/user.routes';
 import cors from 'cors';
 import './db';
+import { env } from './env';
 
 const app = express();
-const PORT: number = parseInt(process.env.PORT || '3001');
+const PORT = env.PORT;
 
 app.use((req, res, next) => {
 	res.header('Access-Control-Allow-Origin', '*');

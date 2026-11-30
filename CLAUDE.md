@@ -15,7 +15,9 @@ Rode dentro de `backend/` ou de `frontend/`:
 | `npm run lint` | ESLint 9 + `prettier --check` | ESLint 9 + `prettier --check` |
 | `npm run format` | `prettier --write src` | `prettier --write src` |
 | `npm run typecheck` | `tsc --noEmit` | `next typegen && tsc --noEmit` |
-| `npm test` | Vitest (a partir da Fase 1) | Vitest (a partir da Fase 1) |
+| `npm test` | Vitest (ambiente node) | Vitest (jsdom + Testing Library) |
+
+Variáveis de ambiente do backend: copie `backend/.env.example` para `backend/.env`. Elas são validadas com Zod em `backend/src/env.ts`; valor inválido impede a API de subir.
 
 O pre-commit (Husky) roda `gitleaks protect --staged`. O `gitleaks` precisa estar instalado (`winget install Gitleaks.Gitleaks`).
 
