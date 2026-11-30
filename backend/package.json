@@ -38,7 +38,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@types/cors": "^2.8.19",
-    "eslint": "^9.39.5",
+    "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "nodemon": "^3.0.1",
     "prettier": "^3.10.1",
