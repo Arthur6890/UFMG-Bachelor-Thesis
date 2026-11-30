@@ -1,12 +1,10 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
-mongoose.connect('mongodb://127.0.0.1/Monografia', {
-	useNewUrlParser: true,
-	useUnifiedTopology: true,
-})
+mongoose
+	.connect('mongodb://127.0.0.1/Monografia')
 	.then(() => {
-		console.log('Connected to the Monografia database');
+		console.info('Connected to the Monografia database');
 	})
-	.catch((error) => {
-		console.error('Error connecting to the MonografiaII database:', error);
+	.catch((error: unknown) => {
+		console.error('Error connecting to the Monografia database:', error);
 	});

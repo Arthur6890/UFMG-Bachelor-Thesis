@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import styles from './styles.module.scss'
+import styles from './styles.module.scss';
 
 const Greetings: React.FC = () => {
 	const [currentTime, setCurrentTime] = useState(new Date());
@@ -27,9 +27,7 @@ const Greetings: React.FC = () => {
 		}
 	}, [currentTime]);
 
-	return (
-		<h1 className={styles.main}>{`${greeting},`}</h1>
-	);
-}
+	return <h1 className={styles.main}>{`${greeting},`}</h1>;
+};
 
 export default Greetings;

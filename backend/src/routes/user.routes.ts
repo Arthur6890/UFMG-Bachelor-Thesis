@@ -14,25 +14,23 @@ router.get('/user/:serialNumber', async (req: Request, res: Response) => {
 		}
 
 		return res.status(200).json({ data: user });
-	} catch (error) {
+	} catch {
 		return res.status(500).json({ message: 'Erro ao buscar usuário' });
 	}
 });
 
 router.post('/user/:serialNumber/:recharge', async (req: Request, res: Response) => {
 	try {
-		const { serialNumber, recharge } = req.params
+		const { serialNumber, recharge } = req.params;
 		const user = await User.findOne({ serialNumber: serialNumber });
 
 		if (!user) {
-			res.status(404).json({ message: "Usuário não encontrado" });
-		}
-		else {
+			res.status(404).json({ message: 'Usuário não encontrado' });
+		} else {
 			user.balance += parseFloat(recharge);
-			await user.save()
+			await user.save();
 			return res.status(200).json({ data: user });
 		}
-
 	} catch (error) {
 		res.status(500).send('Erro ao realizar operação: ' + error);
 	}

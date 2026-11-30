@@ -5,5 +5,5 @@ export interface User {
 		surname: string;
 		balance: number;
 		profilePhoto: string;
-	}
+	};
 }
