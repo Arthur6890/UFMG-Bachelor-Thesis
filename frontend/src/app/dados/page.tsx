@@ -9,6 +9,7 @@ import useUserData from '@/hooks/use-user-data';
 import styles from '@/styles/dados.module.scss';
 import { capitalizeString } from '../utils/capitalize-string';
 import { formatBalanceValue } from '../utils/format-balance-value';
+import { getInitials } from '../utils/get-initials';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -30,11 +31,21 @@ const Dados: NextPage = () => {
 						</h2>
 					</div>
 					<div className={styles.profileFotoDiv}>
-						<img
-							src={userData.data.profilePhoto}
-							alt={`foto de perfil de ${capitalizeString(userData.data.name)}`}
-							className={styles.profileFoto}
-						/>
+						{userData.data.profilePhotoUrl ? (
+							<img
+								src={userData.data.profilePhotoUrl}
+								alt={`foto de perfil de ${capitalizeString(userData.data.name)}`}
+								className={styles.profileFoto}
+							/>
+						) : (
+							<div
+								className={styles.initials}
+								role="img"
+								aria-label={`iniciais de ${capitalizeString(userData.data.name)}`}
+							>
+								{getInitials(userData.data.name, userData.data.surname)}
+							</div>
+						)}
 					</div>
 				</div>
 				<div className={styles.balance}>
@@ -42,7 +53,7 @@ const Dados: NextPage = () => {
 					<h2 className={styles.balanceInfo}>seu saldo atual é:</h2>
 					<Spacer height="34px" />
 					<h2 className={styles.balanceNumbers}>
-						{`${formatBalanceValue(userData.data.balance)}`}
+						{`${formatBalanceValue(userData.data.balanceCents)}`}
 					</h2>
 				</div>
 				<Spacer height="182px" />

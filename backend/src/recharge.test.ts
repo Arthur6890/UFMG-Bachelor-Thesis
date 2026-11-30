@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { applyRecharge, reaisToCents } from './recharge';
+import { reaisToCents, validateRechargeAmount } from './recharge';
 
-describe('applyRecharge', () => {
-	it('soma um valor positivo ao saldo', () => {
-		expect(applyRecharge(1000, 500)).toEqual({ ok: true, balanceCents: 1500 });
+describe('validateRechargeAmount', () => {
+	it('aceita um valor positivo', () => {
+		expect(validateRechargeAmount(500)).toEqual({ ok: true });
 	});
 
 	it('aceita exatamente o limite', () => {
-		expect(applyRecharge(0, 50000)).toEqual({ ok: true, balanceCents: 50000 });
+		expect(validateRechargeAmount(50000)).toEqual({ ok: true });
 	});
 
 	it.each([
@@ -17,18 +17,11 @@ describe('applyRecharge', () => {
 		['não inteiro', 10.5],
 		['infinito', Infinity],
 	])('rejeita valor %s', (_label, amountCents) => {
-		expect(applyRecharge(1000, amountCents)).toEqual({ ok: false, error: 'INVALID_AMOUNT' });
+		expect(validateRechargeAmount(amountCents)).toEqual({ ok: false, error: 'INVALID_AMOUNT' });
 	});
 
 	it('rejeita valor acima do limite', () => {
-		expect(applyRecharge(1000, 50001)).toEqual({ ok: false, error: 'ABOVE_LIMIT' });
-	});
-
-	it.each([
-		['NaN', NaN],
-		['não inteiro', 10.5],
-	])('rejeita saldo atual %s (dado ruim no banco)', (_label, balanceCents) => {
-		expect(applyRecharge(balanceCents, 500)).toEqual({ ok: false, error: 'INVALID_BALANCE' });
+		expect(validateRechargeAmount(50001)).toEqual({ ok: false, error: 'ABOVE_LIMIT' });
 	});
 });
 

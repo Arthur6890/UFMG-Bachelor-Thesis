@@ -1,7 +1,6 @@
 import express from 'express';
 import sectionRoutes from './routes/user.routes';
 import cors from 'cors';
-import './db';
 import { env } from './env';
 
 const app = express();
