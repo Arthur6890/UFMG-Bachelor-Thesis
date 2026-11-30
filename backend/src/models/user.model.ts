@@ -14,7 +14,6 @@ const userSchema = new Schema<IUser>({
 	surname: String,
 	balance: Number,
 	profilePhoto: String,
-
 });
 
 export const User: Model<IUser> = mongoose.model('User', userSchema, 'User');

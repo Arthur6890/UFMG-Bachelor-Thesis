@@ -5,11 +5,6 @@ type Props = {
 	width?: string;
 };
 
-export default function Spacer({
-	height,
-	width,
-}: Props) {
-	return (
-		<div style={{ height, width }} />
-	);
+export default function Spacer({ height, width }: Props) {
+	return <div style={{ height, width }} />;
 }

@@ -1,12 +1,12 @@
-import React, { FC } from "react";
-import styles from "./styles.module.scss"
+import React, { FC } from 'react';
+import styles from './styles.module.scss';
 
 type Props = {
-	text: string
-	href: string
-	lineHeight?: string
-	fontSize: string
-}
+	text: string;
+	href: string;
+	lineHeight?: string;
+	fontSize: string;
+};
 
 export const ButtonComponent: FC<Props> = ({ text, href, lineHeight, fontSize }) => {
 	return (
@@ -15,5 +15,5 @@ export const ButtonComponent: FC<Props> = ({ text, href, lineHeight, fontSize })
 				{text}
 			</a>
 		</div>
-	)
-}
+	);
+};
