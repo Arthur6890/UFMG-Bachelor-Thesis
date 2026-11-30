@@ -1,17 +1,10 @@
 import { User } from '@/interface/user';
-import React, { useEffect, useState } from 'react';
+import { useMemo } from 'react';
+import { useLocalStorageItem } from './use-local-storage-item';
 
 const useUserData = () => {
-	const [userData, setUserData] = useState<User | null>(null);
-
-	useEffect(() => {
-		const data = localStorage.getItem('userData');
-		if (data) {
-			setUserData(JSON.parse(data));
-		}
-	}, []);
-
-	return userData;
+	const data = useLocalStorageItem('userData');
+	return useMemo<User | null>(() => (data ? JSON.parse(data) : null), [data]);
 };
 
 export default useUserData;
