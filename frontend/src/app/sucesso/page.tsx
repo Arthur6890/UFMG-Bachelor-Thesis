@@ -4,7 +4,7 @@ import { NextPage } from 'next';
 import { Inter } from 'next/font/google';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { formattedBalanceValue } from '../utils/format-balance-value';
+import { formatBalanceValue } from '../utils/format-balance-value';
 import useUserRecharge from '@/hooks/use-user-recharge';
 import Spacer from '@/components/spacer';
 import Check from 'public/images/check.gif';
@@ -31,7 +31,7 @@ const Sucess: NextPage = () => {
 				<Image src={Check} alt="gif de um check" className={styles.check} />
 				<Spacer height="70px" />
 				<h3 className={styles.subtitle}>valor</h3>
-				<h4 className={styles.rechargedValue}>{formattedBalanceValue(parseFloat(recharge))} </h4>
+				<h4 className={styles.rechargedValue}>{formatBalanceValue(parseFloat(recharge))} </h4>
 				<Spacer height="43px" />
 				<button className={styles.confirm} onClick={() => cleanLocalStorageAndGoBackToHome()}>
 					finalizar

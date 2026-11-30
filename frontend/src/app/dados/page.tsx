@@ -8,7 +8,7 @@ import { ButtonComponent } from '@/components/button';
 import useUserData from '@/hooks/use-user-data';
 import styles from '@/styles/dados.module.scss';
 import { capitalizeString } from '../utils/capitalize-string';
-import { formattedBalanceValue } from '../utils/format-balance-value';
+import { formatBalanceValue } from '../utils/format-balance-value';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -42,7 +42,7 @@ const Dados: NextPage = () => {
 					<h2 className={styles.balanceInfo}>seu saldo atual é:</h2>
 					<Spacer height="34px" />
 					<h2 className={styles.balanceNumbers}>
-						{`${formattedBalanceValue(userData.data.balance)}`}
+						{`${formatBalanceValue(userData.data.balance)}`}
 					</h2>
 				</div>
 				<Spacer height="182px" />

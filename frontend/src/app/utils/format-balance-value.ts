@@ -1,4 +1,4 @@
-export function formattedBalanceValue(number: number) {
+export function formatBalanceValue(number: number) {
 	const formattedNumber = number.toLocaleString('pt-BR', {
 		style: 'currency',
 		currency: 'BRL',

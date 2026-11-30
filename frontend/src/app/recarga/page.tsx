@@ -9,18 +9,23 @@ import { useState } from 'react';
 import styles from '@/styles/recarga.module.scss';
 import { useRouter } from 'next/navigation';
 import useUserData from '@/hooks/use-user-data';
+import { submitRecharge } from '../utils/submit-recharge';
 
 const inter = Inter({ subsets: ['latin'] });
 
 const Recarga: NextPage = () => {
 	const router = useRouter();
 	const [valueToRecharge, setValueToRecharge] = useState('0');
+	const [error, setError] = useState<string | null>(null);
 
-	const handleRecharge = async (serialNumber: string, _valueToRecharge: string) => {
-		await fetch(`http://127.0.0.1:3001/user/${serialNumber}/${_valueToRecharge}`, {
-			method: 'POST',
-		});
-		localStorage.setItem('userRecharge', JSON.stringify(valueToRecharge));
+	const handleRecharge = async (serialNumber: string, value: string) => {
+		const result = await submitRecharge(serialNumber, value);
+		if (!result.ok) {
+			setError(result.message);
+			return;
+		}
+		// Normaliza a vírgula: /sucesso lê o valor com parseFloat.
+		localStorage.setItem('userRecharge', JSON.stringify(value.replace(',', '.')));
 		router.push('/sucesso');
 	};
 
@@ -40,10 +45,15 @@ const Recarga: NextPage = () => {
 				<input
 					type="text"
 					value={valueToRecharge}
-					onChange={(e) => setValueToRecharge(e.target.value)}
+					onChange={(e) => {
+						setValueToRecharge(e.target.value);
+						setError(null);
+					}}
 					placeholder="R$ 0,00"
 					className={styles.input}
 				/>
+				{/* shortcut: aviso sem estilo; o visual e os demais erros (404, rede) são da Fase 4. */}
+				{error && <p role="alert">{error}</p>}
 				<Spacer height="133px" />
 				<button
 					className={styles.confirm}
