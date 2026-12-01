@@ -1,12 +1,12 @@
-import { forwardToApi } from '@/server/api-proxy';
+import { forwardToApi, usersApiPath } from '@/server/api-proxy';
 
 export async function POST(
 	request: Request,
 	{ params }: RouteContext<'/api/users/[serialNumber]/recharges'>,
 ) {
-	const { serialNumber } = await params;
-	return forwardToApi(`/users/${encodeURIComponent(serialNumber)}/recharges`, {
-		method: 'POST',
-		body: await request.text(),
-	});
+	const path = usersApiPath((await params).serialNumber, '/recharges');
+	if (!path) {
+		return Response.json({ message: 'Usuário não encontrado' }, { status: 404 });
+	}
+	return forwardToApi(path, { method: 'POST', body: await request.text() });
 }

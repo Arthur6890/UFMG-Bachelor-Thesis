@@ -46,7 +46,14 @@ describe('parseEnv', () => {
 		expect(() => parseEnv({ ...required, TOTEM_API_KEY: 'curta' })).toThrow(/TOTEM_API_KEY/);
 	});
 
-	it.each(['*', 'localhost:3000', 'nao-e-url'])('recusa ALLOWED_ORIGIN inválida: %s', (value) => {
+	// O cabeçalho Origin do navegador nunca tem barra nem caminho: com eles, o CORS nunca bateria.
+	it.each([
+		'*',
+		'localhost:3000',
+		'nao-e-url',
+		'http://localhost:3000/',
+		'http://localhost:3000/app',
+	])('recusa ALLOWED_ORIGIN inválida: %s', (value) => {
 		expect(() => parseEnv({ ...required, ALLOWED_ORIGIN: value })).toThrow(/ALLOWED_ORIGIN/);
 	});
 

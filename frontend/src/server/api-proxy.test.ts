@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { forwardToApi } from './api-proxy';
+import { forwardToApi, usersApiPath } from './api-proxy';
 
 function mockFetch(implementation: () => Promise<Response>) {
 	const fetchMock = vi.fn().mockImplementation(implementation);
@@ -29,7 +29,10 @@ describe('forwardToApi', () => {
 	it('repassa o status e o corpo da API', async () => {
 		mockFetch(
 			async () =>
-				new Response(JSON.stringify({ message: 'Usuário não encontrado' }), { status: 404 }),
+				new Response(JSON.stringify({ message: 'Usuário não encontrado' }), {
+					status: 404,
+					headers: { 'Content-Type': 'application/json; charset=utf-8' },
+				}),
 		);
 		const response = await forwardToApi('/users/999', { method: 'GET' });
 		expect(response.status).toBe(404);
@@ -52,5 +55,39 @@ describe('forwardToApi', () => {
 		expect(response.status).toBe(500);
 		expect(await response.json()).toEqual({ message: 'Erro interno. Tente de novo.' });
 		expect(fetchMock).not.toHaveBeenCalled();
+	});
+});
+
+describe('forwardToApi com resposta que não é JSON', () => {
+	afterEach(() => vi.unstubAllGlobals());
+
+	// Um proxy na frente da API pode responder HTML; o Totem precisa receber JSON para mostrar a mensagem.
+	it('troca o corpo por uma mensagem genérica, mantendo o status', async () => {
+		mockFetch(
+			async () =>
+				new Response('<html>Gateway Timeout</html>', {
+					status: 504,
+					headers: { 'Content-Type': 'text/html' },
+				}),
+		);
+		const response = await forwardToApi('/users/1', { method: 'GET' });
+		expect(response.status).toBe(504);
+		expect(await response.json()).toEqual({ message: 'Serviço indisponível. Tente de novo.' });
+	});
+});
+
+describe('usersApiPath', () => {
+	it.each([
+		['1', '', '/users/1'],
+		['1', '/recharges', '/users/1/recharges'],
+		['a/b', '', '/users/a%2Fb'],
+		['...', '', '/users/...'],
+	])('monta o caminho de %j%s', (serial, suffix, expected) => {
+		expect(usersApiPath(serial, suffix)).toBe(expected);
+	});
+
+	// "." e ".." viram segmentos de diretório e o fetch os normaliza para outra rota da API.
+	it.each(['.', '..'])('recusa o Número de série %j', (serial) => {
+		expect(usersApiPath(serial)).toBeNull();
 	});
 });

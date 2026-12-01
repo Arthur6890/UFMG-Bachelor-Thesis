@@ -6,6 +6,8 @@ const serverEnvSchema = z.object({
 	TOTEM_API_KEY: z.string().min(32),
 });
 
+const UNAVAILABLE = 'Serviço indisponível. Tente de novo.';
+
 function jsonResponse(status: number, body: unknown) {
 	return Response.json(body, { status });
 }
@@ -29,12 +31,24 @@ export async function forwardToApi(path: string, init: RequestInit): Promise<Res
 			},
 			cache: 'no-store',
 		});
+		// Algo entre o BFF e a API (proxy, balanceador) pode responder HTML: o Totem só entende JSON.
+		if (!response.headers.get('content-type')?.includes('application/json')) {
+			return jsonResponse(response.status, { message: UNAVAILABLE });
+		}
 		return new Response(await response.text(), {
 			status: response.status,
 			headers: { 'Content-Type': 'application/json' },
 		});
 	} catch (error) {
 		console.error('API fora do ar:', error);
-		return jsonResponse(502, { message: 'Serviço indisponível. Tente de novo.' });
+		return jsonResponse(502, { message: UNAVAILABLE });
 	}
+}
+
+// "." e ".." viram segmentos de diretório que o fetch normaliza para outra rota da API.
+export function usersApiPath(serialNumber: string, suffix = ''): string | null {
+	if (serialNumber === '.' || serialNumber === '..') {
+		return null;
+	}
+	return `/users/${encodeURIComponent(serialNumber)}${suffix}`;
 }

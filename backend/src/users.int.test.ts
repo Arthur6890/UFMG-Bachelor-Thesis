@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db, pool } from './db/client';
 import { recharges, users } from './db/schema';
 import { findUserBySerial, rechargeUser, recordRechargeAttempt } from './users';
@@ -101,6 +101,18 @@ describe('rechargeUser', () => {
 });
 
 describe('recordRechargeAttempt', () => {
+	afterEach(() => vi.restoreAllMocks());
+
+	// Auditoria de recusa é melhor esforço: se o banco falha, o Usuário ainda recebe o 400 certo.
+	it('não lança quando a gravação da tentativa recusada falha', async () => {
+		vi.spyOn(db, 'insert').mockImplementation(() => {
+			throw new Error('banco fora do ar');
+		});
+		const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+		await expect(recordRechargeAttempt('1', 100, 'invalid_amount')).resolves.toBeUndefined();
+		expect(consoleError).toHaveBeenCalled();
+	});
+
 	it('registra uma tentativa recusada antes de chegar à Recarga', async () => {
 		await recordRechargeAttempt('1', null, 'invalid_amount');
 		expect(await auditLog()).toEqual([

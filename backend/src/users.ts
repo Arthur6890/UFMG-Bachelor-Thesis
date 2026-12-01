@@ -42,9 +42,14 @@ export async function recordRechargeAttempt(
 ): Promise<void> {
 	const fitsColumn =
 		amountCents !== null && Number.isInteger(amountCents) && Math.abs(amountCents) <= INT4_MAX;
-	await db
-		.insert(recharges)
-		.values({ serialNumber, amountCents: fitsColumn ? amountCents : null, result });
+	try {
+		await db
+			.insert(recharges)
+			.values({ serialNumber, amountCents: fitsColumn ? amountCents : null, result });
+	} catch (error) {
+		// Melhor esforço: a recusa não mexeu no Saldo, então o Usuário recebe a resposta certa mesmo sem o registro.
+		console.error('Falha ao registrar tentativa de Recarga:', error);
+	}
 }
 
 export async function rechargeUser(
