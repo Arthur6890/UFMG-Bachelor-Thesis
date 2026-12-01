@@ -25,6 +25,8 @@ Pilha completa em Docker: `cp .env.example .env && docker compose up --build` na
 
 Para desenvolver: `docker compose up -d --wait postgres` sobe só o Postgres na porta **5433** (a 5432 é de outro projeto nesta máquina), com os bancos `totem` e `totem_test`. Os testes de integração nunca usam mock de banco. O `.env` da raiz precisa de `TOTEM_API_KEY` mesmo para subir só o Postgres (o compose valida o arquivo inteiro).
 
+Deploy na AWS (`infra/`, Terraform, ADR 0003): CloudFront → EC2 com o mesmo compose. Toda ação na conta AWS (`apply`, `destroy`) é do Arthur; o Claude só roda `terraform fmt`/`validate`. Passos em `infra/README.md`.
+
 CI (`.github/workflows/ci.yml`): backend e frontend (lint, typecheck, testes, build), integração e e2e contra Postgres, build das imagens, gitleaks, Semgrep e título do PR. Actions fixadas por SHA.
 
 Variáveis de ambiente: copie `backend/.env.example` para `backend/.env` e `frontend/.env.example` para `frontend/.env`. `TOTEM_API_KEY` precisa ser igual nos dois. As do backend são validadas com Zod em `backend/src/env.ts` (valor inválido impede a API de subir); as do frontend em `frontend/src/server/api-proxy.ts`.

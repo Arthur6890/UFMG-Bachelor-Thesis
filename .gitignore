@@ -4,3 +4,9 @@ dist/
 .env
 test-results/
 playwright-report/
+# Terraform: o estado guarda os segredos gerados (senha do Postgres, chave do Totem)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log

@@ -1,0 +1,13 @@
+# Ajustes da EC2 sobre o docker-compose.yml da raiz (ADR 0003):
+#   docker compose -f docker-compose.yml -f infra/docker-compose.aws.yml up -d --build
+# A porta 80 recebe o CloudFront; o security group só aceita os IPs dele.
+
+services:
+  postgres:
+    restart: unless-stopped
+  backend:
+    restart: unless-stopped
+  frontend:
+    restart: unless-stopped
+    ports:
+      - '80:3000'

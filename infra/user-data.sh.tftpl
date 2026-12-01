@@ -1,0 +1,38 @@
+#!/bin/bash
+# Roda uma vez, na primeira inicialização da EC2 (cloud-init). Log: /var/log/cloud-init-output.log
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+# No primeiro boot o unattended-upgrades costuma estar com o lock do apt: espera em vez de falhar.
+apt_get() { apt-get -o DPkg::Lock::Timeout=600 "$@"; }
+
+# O build do Next passa de 1 GB de RAM; o swap evita que ele morra por falta de memória numa máquina de 2 GB.
+fallocate -l 2G /swapfile
+chmod 600 /swapfile
+mkswap /swapfile
+swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+
+# Docker do repositório oficial: o pacote do Ubuntu não traz o plugin compose.
+apt_get update
+apt_get install -y ca-certificates curl git
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" > /etc/apt/sources.list.d/docker.list
+apt_get update
+apt_get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+git clone '${repository_url}' /opt/totem
+cd /opt/totem
+git checkout --detach '${git_ref}'
+
+# Segredos gerados pelo Terraform; só o root lê o arquivo.
+umask 077
+cat > .env <<'EOF'
+POSTGRES_USER=totem
+POSTGRES_PASSWORD=${postgres_password}
+POSTGRES_DB=totem
+TOTEM_API_KEY=${totem_api_key}
+EOF
+
+docker compose -f docker-compose.yml -f infra/docker-compose.aws.yml up -d --build --wait
