@@ -17,6 +17,7 @@ Rode dentro de `backend/` ou de `frontend/`:
 | `npm run typecheck` | `tsc --noEmit` | `next typegen && tsc --noEmit` |
 | `npm test` | Vitest, só unidade (sem banco) | Vitest (jsdom + Testing Library) |
 | `npm run test:integration` | Vitest contra o Postgres real (`totem_test`) | — |
+| `npm run test:e2e` | — | Playwright: sobe API (3101) e Next (3100) contra o `totem_test` e roda o fluxo crítico |
 | `npm run db:generate` | gera migração em `drizzle/` a partir de `src/db/schema.ts` | — |
 | `npm run db:migrate` / `db:seed` | aplica as migrações / insere o Usuário de exemplo | — |
 

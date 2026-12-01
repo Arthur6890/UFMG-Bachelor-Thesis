@@ -17,8 +17,10 @@ const Sucess: NextPage = () => {
 	const recharge = useUserRecharge();
 	const router = useRouter();
 
+	// Fim da Sessão de atendimento: apaga tudo do Usuário antes do próximo.
 	const cleanLocalStorageAndGoBackToHome = () => {
 		localStorage.clear();
+		sessionStorage.clear();
 		router.push('/');
 	};
 
