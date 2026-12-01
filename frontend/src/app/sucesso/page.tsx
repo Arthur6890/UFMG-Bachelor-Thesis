@@ -31,7 +31,9 @@ const Sucess: NextPage = () => {
 				<Image src={Check} alt="gif de um check" className={styles.check} />
 				<Spacer height="70px" />
 				<h3 className={styles.subtitle}>valor</h3>
-				<h4 className={styles.rechargedValue}>{formatBalanceValue(parseFloat(recharge))} </h4>
+				<h4 className={styles.rechargedValue}>
+					{formatBalanceValue(Math.round(parseFloat(recharge) * 100))}
+				</h4>
 				<Spacer height="43px" />
 				<button className={styles.confirm} onClick={() => cleanLocalStorageAndGoBackToHome()}>
 					finalizar

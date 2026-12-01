@@ -3,7 +3,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 import useUserData from './use-user-data';
 
 const user = {
-	data: { serialNumber: '1', name: 'arthur', surname: 'Amaral', balance: 100, profilePhoto: '' },
+	data: {
+		serialNumber: '1',
+		name: 'arthur',
+		surname: 'Amaral',
+		balanceCents: 10000,
+		profilePhotoUrl: null,
+	},
 };
 
 afterEach(() => localStorage.clear());

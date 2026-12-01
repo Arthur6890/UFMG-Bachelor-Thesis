@@ -1,128 +1,109 @@
 # Backend: API do Sistema de Carregamento da Carteirinha da UFMG
 
-API REST que consulta Usuários pelo número de série da Carteirinha e faz Recargas de Saldo. Visão geral do projeto: [README da raiz](../README.md). Termos do domínio: [CONTEXT.md](../CONTEXT.md).
+API REST que consulta Usuários pelo Número de série da Carteirinha e faz Recargas de Saldo. Visão geral do projeto: [README da raiz](../README.md). Termos do domínio: [CONTEXT.md](../CONTEXT.md).
 
 ## Stack
 
-- Node.js + **Express 4**
-- **TypeScript 5** (compilado com `tsc` para `dist/`)
-- **Mongoose 7** + MongoDB
-- `cors`
-- `nodemon` (desenvolvimento)
+- Node.js 26 + **Express 4**, TypeScript
+- **PostgreSQL 19** via docker-compose, acessado com **Drizzle ORM** (decisão em [docs/adr/0001-acesso-a-dados.md](../docs/adr/0001-acesso-a-dados.md))
+- **Zod** para validar as variáveis de ambiente
+- **Vitest** para testes de unidade e de integração
 
 ## Como rodar
 
-Pré-requisito: MongoDB escutando em `127.0.0.1:27017`.
-
 ```bash
+# 1. Na raiz do repositório: sobe o Postgres (porta 5433, só em 127.0.0.1)
+cp .env.example .env
+docker compose up -d --wait
+
+# 2. Aqui em backend/
+cp .env.example .env
 npm install
-npm start          # compila (tsc) e roda dist/server.js
+npm run db:migrate   # cria as tabelas (migrações em drizzle/)
+npm run db:seed      # insere o Usuário de exemplo (Número de série "1")
+npm run dev          # API na porta 3001, recompila a cada mudança
 ```
 
-Para desenvolvimento com recarga automática:
+Se faltar uma variável de ambiente ou ela for inválida, a API não sobe e diz qual corrigir.
+
+| Variável | Para quê | Padrão |
+|---|---|---|
+| `DATABASE_URL` | Conexão com o Postgres (`postgres://...`) | obrigatória |
+| `PORT` | Porta da API | `3001` |
+| `MAX_RECHARGE_CENTS` | Limite de uma Recarga, em centavos | `50000` (R$ 500,00) |
+
+## Testes
 
 ```bash
-npx nodemon        # usa nodemon.json: observa src/, recompila e reinicia
+npm test                  # unidade: regras puras, sem banco
+npm run test:integration  # integração: contra o banco totem_test do docker-compose
 ```
 
-A API sobe na porta **3001**. Dá para trocar com a variável `PORT`.
-
-> O script `npm run nodemon` (`nodemon src/server.ts`) depende do `ts-node`. Prefira `npx nodemon`, que usa o `nodemon.json`.
+Os testes de integração rodam contra um Postgres de verdade, nunca contra um mock: só assim dá para provar as restrições do banco e a Recarga atômica. O banco `totem_test` é criado pelo docker-compose na primeira vez que ele sobe ([docker/postgres/init](../docker/postgres/init)) e é apagado a cada teste. O endereço é montado com o usuário, a senha e o nome do banco do `.env` da raiz ([vitest.config.ts](vitest.config.ts)).
 
 ## Estrutura
 
 ```
 backend/
+├── drizzle/                  ← migrações SQL versionadas (geradas por `npm run db:generate`)
 ├── src/
-│   ├── server.ts               ← cria o app Express, CORS, registra rotas, sobe na porta
-│   ├── db.ts                   ← conecta no MongoDB (importado pelo server.ts)
-│   ├── models/
-│   │   └── user.model.ts       ← schema/model Mongoose do Usuário
+│   ├── server.ts             ← cria o app Express, CORS, registra rotas
+│   ├── env.ts                ← variáveis de ambiente validadas com Zod
+│   ├── recharge.ts           ← regras da Recarga: validação do valor, reais → centavos
+│   ├── users.ts              ← consulta e Recarga atômica no banco
+│   ├── db/
+│   │   ├── schema.ts         ← tabela users (Drizzle)
+│   │   ├── client.ts         ← pool de conexões
+│   │   ├── migrate.ts        ← aplica as migrações (`npm run db:migrate`)
+│   │   └── seed.ts           ← Usuário de exemplo (`npm run db:seed`)
 │   └── routes/
-│       └── user.routes.ts      ← rotas /user
-├── dist/                       ← saída do tsc (versionada; contém arquivos antigos Section*)
-├── nodemon.json
-├── tsconfig.json
-└── package.json
+│       └── user.routes.ts    ← rotas /user
+└── vitest.config.ts          ← projetos `unit` e `integration`
 ```
 
 ## Banco de dados
 
-- **Conexão:** `mongodb://127.0.0.1/Monografia` (fixa em [src/db.ts](src/db.ts))
-- **Banco:** `Monografia`
-- **Coleção:** `User` (o relatório fala em `Users`, mas vale o que está no código)
+Tabela `users`:
 
-### Documento `User`
-
-| Campo | Tipo | Descrição |
+| Coluna | Tipo | Regra |
 |---|---|---|
-| `_id` | ObjectId | Gerado pelo MongoDB |
-| `serialNumber` | string | Número de série da Carteirinha (identificador NFC). Chave de busca |
-| `name` | string | Primeiro nome. O frontend exibe com a primeira letra maiúscula |
-| `surname` | string | Sobrenome |
-| `balance` | number | Saldo em reais |
-| `profilePhoto` | string | **URL completa** da foto de perfil (ex.: imagem no S3). O frontend usa esse valor direto no `<img src>` |
+| `id` | `uuid` | chave primária, gerada pelo banco |
+| `serial_number` | `text` | Número de série da Carteirinha; obrigatório e **único** |
+| `name`, `surname` | `text` | obrigatórios |
+| `balance_cents` | `integer` | Saldo em **centavos**; padrão 0; `check (balance_cents >= 0)` |
+| `profile_photo_url` | `text` | opcional; sem foto, o Totem mostra as iniciais |
+| `created_at`, `updated_at` | `timestamptz` | preenchidos automaticamente |
 
-> O relatório descreve `profilePhoto` como "nome da imagem no bucket". Mas o frontend não monta a URL, então o campo precisa ter a URL inteira.
-
-### Populando o banco
-
-Os Usuários eram inseridos à mão. Exemplo com `mongosh`:
-
-```js
-use Monografia
-db.User.insertOne({
-  serialNumber: "1",
-  name: "arthur",
-  surname: "Pereira Ramos Amaral",
-  balance: 100.00,
-  profilePhoto: "https://exemplo.com/foto.jpg"
-})
-```
+Dinheiro é sempre inteiro em centavos: float acumula erro de arredondamento.
 
 ## Endpoints
 
-As respostas de sucesso embrulham o Usuário em `{ "data": ... }`.
+As respostas de sucesso embrulham o Usuário em `{ "data": ... }`. O contrato muda na Fase 3 do [plano](../docs/plano-ai-first.md).
 
 ### `GET /user/:serialNumber`
 
-Busca o Usuário pelo número de série da Carteirinha.
-
 | Status | Corpo |
 |---|---|
-| 200 | `{ "data": { "_id", "serialNumber", "name", "surname", "balance", "profilePhoto", "__v" } }` |
+| 200 | `{ "data": { "serialNumber", "name", "surname", "balanceCents", "profilePhotoUrl" } }` |
 | 404 | `{ "message": "Usuário não encontrado" }` |
-| 500 | `{ "message": "Erro ao buscar usuário" }` |
-
-```bash
-curl http://127.0.0.1:3001/user/1
-```
+| 500 | `{ "message": "Erro ao buscar usuário" }` (detalhe só no log) |
 
 ### `POST /user/:serialNumber/:recharge`
 
-Faz uma Recarga: soma `recharge` (convertido com `parseFloat`) ao `balance` e salva. Não tem corpo; o valor vai na URL.
+Faz uma Recarga. `recharge` é o valor em reais, com vírgula ou ponto e até 2 casas (`25`, `25,50`, `0.29`). A soma acontece numa única instrução SQL (`balance_cents = balance_cents + $1`), então Recargas simultâneas não se perdem.
 
 | Status | Corpo |
 |---|---|
-| 200 | `{ "data": <usuário com saldo atualizado> }` |
+| 200 | `{ "data": <Usuário com o Saldo atualizado> }` |
+| 400 | `{ "message": "Valor de recarga inválido" }` ou `{ "message": "Valor acima do limite de recarga" }` |
 | 404 | `{ "message": "Usuário não encontrado" }` |
-| 500 | texto puro: `Erro ao realizar operação: <erro>` |
+| 500 | `{ "message": "Erro ao realizar operação" }` (detalhe só no log) |
 
 ```bash
-curl -X POST http://127.0.0.1:3001/user/1/50.00
+curl http://127.0.0.1:3001/user/1
+curl -X POST http://127.0.0.1:3001/user/1/25,50
 ```
-
-## CORS
-
-O [server.ts](src/server.ts) libera qualquer origem (`Access-Control-Allow-Origin: *`) para `GET` e `POST`.
 
 ## Limitações conhecidas
 
-- **Sem validação de `recharge`:** valores negativos diminuem o saldo; valores que não são números (`"abc"`) viram `NaN`, e o Mongoose deve recusar o save, devolvendo 500.
-- **Atualização não atômica:** o código lê, soma e salva (`findOne` + `save`) em vez de usar `$inc`. Duas recargas ao mesmo tempo podem perder uma delas.
-- **Sem autenticação nem autorização.**
-- **Sem índice único** em `serialNumber`.
-- Uma Recarga deveria ser um `PATCH`/`POST` com o valor no corpo, não na URL.
-- URL do MongoDB fixa no código. A mensagem de erro do `db.ts` diz "MonografiaII", mas o banco se chama `Monografia`.
-- `dist/` está versionado e tem arquivos antigos (`models/Section.*`, `routes/sectionRoutes.*`) que não existem mais em `src/`.
-- No middleware de CORS, `app.use(cors())` é chamado a cada requisição. Funciona, mas o certo é registrar uma vez só.
+Ainda sem autenticação, rate limit, cabeçalhos de segurança e CORS restrito: tudo isso é a Fase 3 do plano.

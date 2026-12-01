@@ -3,7 +3,7 @@ export interface User {
 		serialNumber: string;
 		name: string;
 		surname: string;
-		balance: number;
-		profilePhoto: string;
+		balanceCents: number;
+		profilePhotoUrl: string | null;
 	};
 }

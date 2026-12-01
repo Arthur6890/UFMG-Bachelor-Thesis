@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Totem de Recarga da Carteirinha da UFMG. Node 26 LTS (`.nvmrc`), Next 16, React 19. Dois pacotes npm independentes, cada um com seu `package-lock.json`: `backend/` (API Express) e `frontend/` (Next.js). O `package.json` da raiz só existe para o Husky.
+Totem de Recarga da Carteirinha da UFMG. Node 26 LTS (`.nvmrc`), Next 16, React 19, PostgreSQL 19 + Drizzle. Dois pacotes npm independentes, cada um com seu `package-lock.json`: `backend/` (API Express) e `frontend/` (Next.js). O `package.json` da raiz só existe para o Husky.
 
 Plano de atualização: @docs/plano-ai-first.md
 Padrões de código: @CODING_STANDARDS.md
@@ -15,7 +15,12 @@ Rode dentro de `backend/` ou de `frontend/`:
 | `npm run lint` | ESLint 9 + `prettier --check` | ESLint 9 + `prettier --check` |
 | `npm run format` | `prettier --write src` | `prettier --write src` |
 | `npm run typecheck` | `tsc --noEmit` | `next typegen && tsc --noEmit` |
-| `npm test` | Vitest (ambiente node) | Vitest (jsdom + Testing Library) |
+| `npm test` | Vitest, só unidade (sem banco) | Vitest (jsdom + Testing Library) |
+| `npm run test:integration` | Vitest contra o Postgres real (`totem_test`) | — |
+| `npm run db:generate` | gera migração em `drizzle/` a partir de `src/db/schema.ts` | — |
+| `npm run db:migrate` / `db:seed` | aplica as migrações / insere o Usuário de exemplo | — |
+
+Banco: `cp .env.example .env && docker compose up -d --wait` na raiz sobe o Postgres na porta **5433** (a 5432 é de outro projeto nesta máquina), com os bancos `totem` e `totem_test`. Os testes de integração nunca usam mock de banco.
 
 Variáveis de ambiente do backend: copie `backend/.env.example` para `backend/.env`. Elas são validadas com Zod em `backend/src/env.ts`; valor inválido impede a API de subir.
 
@@ -23,7 +28,7 @@ O pre-commit (Husky) roda `gitleaks protect --staged`. O `gitleaks` precisa esta
 
 ## Particularidades que o código não mostra
 
-- **Dinheiro em centavos inteiros** (`balanceCents`, `amountCents`). Nunca use float para Saldo. A conversão para reais só acontece na exibição (`formatBalanceValue` no frontend). A migração de float para centavos acontece na Fase 2.
+- **Dinheiro em centavos inteiros** (`balanceCents`, `amountCents`). Nunca use float para Saldo. A conversão para reais só acontece na exibição (`formatBalanceValue` no frontend).
 - **Vocabulário:** use os termos de `CONTEXT.md` (Usuário, Carteirinha, Número de série, Saldo, Recarga, Totem, Sessão de atendimento). "Servidor" quer dizer funcionário da UFMG; o backend é a **API**.
 - A tag `monografia-original` marca a versão descrita em `docs/monografia.pdf`.
 - Código em inglês; commits, PRs, comentários e docs em português.
