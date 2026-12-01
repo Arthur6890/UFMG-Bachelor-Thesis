@@ -27,7 +27,7 @@ npm run build
 
 ### Teste e2e (Playwright)
 
-`npm run test:e2e` sobe sozinho a API (porta 3101) e o Next em build de produção (porta 3100), apontando para o banco `totem_test` do docker-compose. Antes, roda a migração e o seed. As portas não conflitam com o seu `npm run dev`. Só precisa do Postgres no ar (`docker compose up -d --wait` na raiz).
+`npm run test:e2e` sobe sozinho a API (porta 3101) e o Next em build de produção, o mesmo servidor standalone da imagem Docker (porta 3100), apontando para o banco `totem_test` do docker-compose. Antes, roda a migração e o seed. As portas não conflitam com o seu `npm run dev`. Só precisa do Postgres no ar (`docker compose up -d --wait postgres` na raiz).
 
 Não rode o e2e **ao mesmo tempo** que:
 

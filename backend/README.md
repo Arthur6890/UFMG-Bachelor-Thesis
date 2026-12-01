@@ -13,9 +13,9 @@ API REST que consulta Usuários pelo Número de série da Carteirinha e faz Reca
 ## Como rodar
 
 ```bash
-# 1. Na raiz do repositório: sobe o Postgres (porta 5433, só em 127.0.0.1)
+# 1. Na raiz do repositório: sobe só o Postgres (porta 5433, só em 127.0.0.1)
 cp .env.example .env
-docker compose up -d --wait
+docker compose up -d --wait postgres
 
 # 2. Aqui em backend/ (troque TOTEM_API_KEY por uma chave aleatória, a mesma do frontend/.env)
 cp .env.example .env

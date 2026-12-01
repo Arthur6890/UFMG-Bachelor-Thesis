@@ -1,0 +1,6 @@
+**/node_modules
+**/dist
+# Qualquer .env (.env.local, .env.production...) fica fora da imagem; só o exemplo pode entrar.
+**/.env*
+!.env.example
+*.log

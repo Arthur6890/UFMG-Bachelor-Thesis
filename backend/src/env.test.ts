@@ -31,7 +31,7 @@ describe('parseEnv', () => {
 	it.each(['DATABASE_URL', 'TOTEM_API_KEY', 'ALLOWED_ORIGIN'])(
 		'exige %s com mensagem clara',
 		(name) => {
-			expect(() => parseEnv({ ...required, [name]: undefined })).toThrow(new RegExp(name));
+			expect(() => parseEnv({ ...required, [name]: undefined })).toThrow(name);
 		},
 	);
 
