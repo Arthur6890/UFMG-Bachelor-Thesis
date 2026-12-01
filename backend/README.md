@@ -39,7 +39,7 @@ npm test                  # unidade: regras puras, sem banco
 npm run test:integration  # integração: contra o banco totem_test do docker-compose
 ```
 
-Os testes de integração rodam contra um Postgres de verdade, nunca contra um mock: só assim dá para provar as restrições do banco e a Recarga atômica. O banco `totem_test` é criado pelo docker-compose na primeira vez que ele sobe ([docker/postgres/init](../docker/postgres/init)) e é apagado a cada teste. O endereço dele fica em [src/db/test-database-url.ts](src/db/test-database-url.ts).
+Os testes de integração rodam contra um Postgres de verdade, nunca contra um mock: só assim dá para provar as restrições do banco e a Recarga atômica. O banco `totem_test` é criado pelo docker-compose na primeira vez que ele sobe ([docker/postgres/init](../docker/postgres/init)) e é apagado a cada teste. O endereço é montado com o usuário, a senha e o nome do banco do `.env` da raiz ([vitest.config.ts](vitest.config.ts)).
 
 ## Estrutura
 

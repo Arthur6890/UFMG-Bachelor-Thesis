@@ -50,6 +50,16 @@ describe('rechargeUser', () => {
 		await Promise.all(Array.from({ length: 50 }, () => rechargeUser('1', 100)));
 		expect(await findUserBySerial('1')).toMatchObject({ balanceCents: 1000 + 5000 });
 	});
+
+	// A rota já valida, mas rechargeUser não pode depender disso: outro chamador debitaria Saldo.
+	it.each([-100, 0, 10.5, 50001])(
+		'recusa valor inválido (%d) sem mexer no Saldo',
+		async (amount) => {
+			await db.insert(users).values(arthur);
+			await expect(rechargeUser('1', amount)).rejects.toThrow(RangeError);
+			expect(await findUserBySerial('1')).toMatchObject({ balanceCents: 1000 });
+		},
+	);
 });
 
 describe('restrições do banco', () => {
@@ -62,5 +72,12 @@ describe('restrições do banco', () => {
 		expect(await pgErrorCode(db.insert(users).values({ ...arthur, balanceCents: -1 }))).toBe(
 			'23514',
 		);
+	});
+
+	// Teto do integer (ADR 0001): o banco recusa em vez de corromper o Saldo.
+	it('recusa Recarga que passaria do teto do Saldo', async () => {
+		await db.insert(users).values({ ...arthur, balanceCents: 2_147_483_600 });
+		expect(await pgErrorCode(rechargeUser('1', 100))).toBe('22003');
+		expect(await findUserBySerial('1')).toMatchObject({ balanceCents: 2_147_483_600 });
 	});
 });

@@ -27,5 +27,6 @@ Usar **Drizzle ORM** (`drizzle-orm` + driver `pg`) e **drizzle-kit** para gerar 
 
 - O SQL gerado e as migrações podem ser lidos e explicados numa entrevista.
 - As restrições de integridade ficam no banco: mesmo um bug no código não grava Saldo negativo nem Número de série duplicado.
+- `balance_cents` é `integer` (como pede o plano), então o Saldo tem teto de R$ 21.474.836,47. Uma Recarga que passaria disso é recusada pelo banco (erro 22003, coberto por teste), e o Saldo não é corrompido; a API responde 500 genérico. Com Recargas de no máximo R$ 500, chegar lá exige mais de 42 mil Recargas. Se o teto virar problema, a troca é para `bigint`.
 - O Drizzle ainda está na série 0.x, então atualizações podem trazer mudanças incompatíveis. O Dependabot vai propor os bumps, e eles precisam passar pelos testes de integração.
 - Os testes de integração rodam contra um Postgres real (docker-compose, banco `totem_test`), nunca contra um mock.
