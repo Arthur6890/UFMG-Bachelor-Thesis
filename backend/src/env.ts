@@ -4,6 +4,11 @@ const envSchema = z.object({
 	PORT: z.coerce.number().int().positive().default(3001),
 	MAX_RECHARGE_CENTS: z.coerce.number().int().positive().default(50000),
 	DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+	// Segredo compartilhado com o servidor do Next (BFF, ADR 0002); curta demais seria adivinhável.
+	TOTEM_API_KEY: z.string().min(32),
+	// Origem exata do frontend: CORS nunca com *.
+	ALLOWED_ORIGIN: z.url({ protocol: /^https?$/ }),
+	RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(60),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -14,7 +14,14 @@ const testDatabaseUrl =
 process.env.TEST_DATABASE_URL = testDatabaseUrl;
 
 // Fixa o env dos testes: os valores do shell de quem roda não podem mudar o resultado.
-const env = { PORT: '3001', MAX_RECHARGE_CENTS: '50000' };
+const env = {
+	PORT: '3001',
+	MAX_RECHARGE_CENTS: '50000',
+	// Limite baixo para o teste de 429 não precisar de 60 requisições.
+	RATE_LIMIT_PER_MINUTE: '5',
+	TOTEM_API_KEY: 'chave-de-teste-com-pelo-menos-32-caracteres',
+	ALLOWED_ORIGIN: 'http://localhost:3000',
+};
 
 export default defineConfig({
 	test: {

@@ -1,3 +1,5 @@
+import { reaisToCents } from './reais-to-cents';
+
 export type SubmitRechargeResult = { ok: true } | { ok: false; message: string };
 
 const DEFAULT_ERROR = 'Não foi possível fazer a Recarga.';
@@ -6,10 +8,15 @@ export async function submitRecharge(
 	serialNumber: string,
 	value: string,
 ): Promise<SubmitRechargeResult> {
-	const response = await fetch(
-		`http://127.0.0.1:3001/user/${serialNumber}/${encodeURIComponent(value)}`,
-		{ method: 'POST' },
-	);
+	const amountCents = reaisToCents(value);
+	if (Number.isNaN(amountCents)) {
+		return { ok: false, message: 'Valor de recarga inválido' };
+	}
+	const response = await fetch(`/api/users/${encodeURIComponent(serialNumber)}/recharges`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ amountCents }),
+	});
 	if (response.ok) {
 		return { ok: true };
 	}

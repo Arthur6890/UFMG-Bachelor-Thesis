@@ -22,7 +22,10 @@ Rode dentro de `backend/` ou de `frontend/`:
 
 Banco: `cp .env.example .env && docker compose up -d --wait` na raiz sobe o Postgres na porta **5433** (a 5432 é de outro projeto nesta máquina), com os bancos `totem` e `totem_test`. Os testes de integração nunca usam mock de banco.
 
-Variáveis de ambiente do backend: copie `backend/.env.example` para `backend/.env`. Elas são validadas com Zod em `backend/src/env.ts`; valor inválido impede a API de subir.
+Variáveis de ambiente: copie `backend/.env.example` para `backend/.env` e `frontend/.env.example` para `frontend/.env`. `TOTEM_API_KEY` precisa ser igual nos dois. As do backend são validadas com Zod em `backend/src/env.ts` (valor inválido impede a API de subir); as do frontend em `frontend/src/server/api-proxy.ts`.
+
+- **O navegador nunca chama a API.** Ele chama o BFF (`frontend/src/app/api/...`, route handlers do Next), e só o servidor do Next conhece `API_URL` e `TOTEM_API_KEY` (ADR 0002). Nunca use `NEXT_PUBLIC_` para essas variáveis.
+- Mensagens de erro ao Usuário em português; o Zod do backend usa `z.locales.ptBR()`.
 
 O pre-commit (Husky) roda `gitleaks protect --staged`. O `gitleaks` precisa estar instalado (`winget install Gitleaks.Gitleaks`).
 

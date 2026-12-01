@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { db, pool } from './db/client';
-import { users } from './db/schema';
-import { findUserBySerial, rechargeUser } from './users';
+import { recharges, users } from './db/schema';
+import { findUserBySerial, rechargeUser, recordRechargeAttempt } from './users';
 
 const arthur = { serialNumber: '1', name: 'arthur', surname: 'Amaral', balanceCents: 1000 };
 
@@ -15,7 +15,18 @@ async function pgErrorCode(promise: Promise<unknown>): Promise<string | undefine
 	return cause && typeof cause === 'object' && 'code' in cause ? String(cause.code) : undefined;
 }
 
+async function auditLog() {
+	return db
+		.select({
+			serialNumber: recharges.serialNumber,
+			amountCents: recharges.amountCents,
+			result: recharges.result,
+		})
+		.from(recharges);
+}
+
 beforeEach(async () => {
+	await db.delete(recharges);
 	await db.delete(users);
 });
 
@@ -35,31 +46,67 @@ describe('findUserBySerial', () => {
 });
 
 describe('rechargeUser', () => {
-	it('soma o valor ao Saldo e devolve o Usuário atualizado', async () => {
+	it('soma o valor ao Saldo, devolve o Usuário e registra a Recarga', async () => {
 		await db.insert(users).values(arthur);
-		expect(await rechargeUser('1', 2550)).toMatchObject({ serialNumber: '1', balanceCents: 3550 });
+		expect(await rechargeUser('1', 2550)).toEqual({
+			ok: true,
+			user: { ...arthur, balanceCents: 3550, profilePhotoUrl: null },
+		});
 		expect(await findUserBySerial('1')).toMatchObject({ balanceCents: 3550 });
+		expect(await auditLog()).toEqual([{ serialNumber: '1', amountCents: 2550, result: 'success' }]);
 	});
 
-	it('devolve null para Número de série inexistente', async () => {
-		expect(await rechargeUser('999', 100)).toBeNull();
+	it('recusa Número de série inexistente e registra a tentativa', async () => {
+		expect(await rechargeUser('999', 100)).toEqual({ ok: false, error: 'USER_NOT_FOUND' });
+		expect(await auditLog()).toEqual([
+			{ serialNumber: '999', amountCents: 100, result: 'user_not_found' },
+		]);
 	});
 
 	it('não perde nenhuma de 50 Recargas concorrentes', async () => {
 		await db.insert(users).values(arthur);
 		await Promise.all(Array.from({ length: 50 }, () => rechargeUser('1', 100)));
 		expect(await findUserBySerial('1')).toMatchObject({ balanceCents: 1000 + 5000 });
+		expect(await auditLog()).toHaveLength(50);
 	});
 
-	// A rota já valida, mas rechargeUser não pode depender disso: outro chamador debitaria Saldo.
-	it.each([-100, 0, 10.5, 50001])(
-		'recusa valor inválido (%d) sem mexer no Saldo',
-		async (amount) => {
+	it.each([
+		[-100, -100],
+		[0, 0],
+		// Valor que não cabe na coluna inteira é registrado sem o valor.
+		[10.5, null],
+	])(
+		'recusa valor inválido (%d) sem mexer no Saldo e registra a tentativa',
+		async (amount, logged) => {
 			await db.insert(users).values(arthur);
-			await expect(rechargeUser('1', amount)).rejects.toThrow(RangeError);
+			expect(await rechargeUser('1', amount)).toEqual({ ok: false, error: 'INVALID_AMOUNT' });
 			expect(await findUserBySerial('1')).toMatchObject({ balanceCents: 1000 });
+			expect(await auditLog()).toEqual([
+				{ serialNumber: '1', amountCents: logged, result: 'invalid_amount' },
+			]);
 		},
 	);
+
+	it.each([
+		[50001, 50001],
+		[1e12, null],
+	])('recusa valor acima do limite (%d) e registra a tentativa', async (amount, logged) => {
+		await db.insert(users).values(arthur);
+		expect(await rechargeUser('1', amount)).toEqual({ ok: false, error: 'ABOVE_LIMIT' });
+		expect(await findUserBySerial('1')).toMatchObject({ balanceCents: 1000 });
+		expect(await auditLog()).toEqual([
+			{ serialNumber: '1', amountCents: logged, result: 'above_limit' },
+		]);
+	});
+});
+
+describe('recordRechargeAttempt', () => {
+	it('registra uma tentativa recusada antes de chegar à Recarga', async () => {
+		await recordRechargeAttempt('1', null, 'invalid_amount');
+		expect(await auditLog()).toEqual([
+			{ serialNumber: '1', amountCents: null, result: 'invalid_amount' },
+		]);
+	});
 });
 
 describe('restrições do banco', () => {
@@ -79,5 +126,7 @@ describe('restrições do banco', () => {
 		await db.insert(users).values({ ...arthur, balanceCents: 2_147_483_600 });
 		expect(await pgErrorCode(rechargeUser('1', 100))).toBe('22003');
 		expect(await findUserBySerial('1')).toMatchObject({ balanceCents: 2_147_483_600 });
+		// A transação desfaz tudo: nenhuma Recarga registrada como feita.
+		expect(await auditLog()).toEqual([]);
 	});
 });
