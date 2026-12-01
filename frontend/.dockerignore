@@ -1,6 +1,8 @@
-node_modules
-.next
-.env
+**/node_modules
+**/.next
+# Qualquer .env (.env.local, .env.production...) fica fora da imagem; só o exemplo pode entrar.
+**/.env*
+!.env.example
 test-results
 playwright-report
 e2e

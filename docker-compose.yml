@@ -31,6 +31,8 @@ services:
   # Roda uma vez e termina: migrações e Usuário de exemplo antes da API subir.
   # Sozinho: docker compose run --rm migrate
   migrate:
+    # Mesma imagem da API (mesmo nome): migração e servidor nunca ficam com versões diferentes do código.
+    image: totem-backend:local
     build: ./backend
     command: ['sh', '-c', 'node dist/db/migrate.js && node dist/db/seed.js']
     environment: *api-env
@@ -39,6 +41,7 @@ services:
         condition: service_healthy
 
   backend:
+    image: totem-backend:local
     build: ./backend
     environment: *api-env
     # Sem ports: a API só existe na rede interna; quem fala com ela é o servidor do Next (ADR 0002).
