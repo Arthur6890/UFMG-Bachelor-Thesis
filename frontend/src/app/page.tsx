@@ -6,7 +6,7 @@ import EviteFilas from 'public/images/eviteFilas.png';
 import ReacregueAqui from 'public/images/recarregueAqui.png';
 import IconeTCC from 'public/images/icon.png';
 import Spacer from '@/components/spacer';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from '@/styles/home.module.scss';
 
@@ -16,6 +16,12 @@ export default function Home() {
 	const router = useRouter();
 	const [serialNumber, setSerialNumber] = useState('');
 
+	// Chegar ao início (por "finalizar", "voltar ao início" ou abandono) encerra a Sessão de atendimento.
+	useEffect(() => {
+		localStorage.clear();
+		sessionStorage.clear();
+	}, []);
+
 	// Simula a leitura NFC: guarda o Número de série da sessão e deixa a busca para /dados.
 	const handleSearch = (event: FormEvent) => {
 		event.preventDefault();
@@ -23,7 +29,6 @@ export default function Home() {
 		if (!serial) return;
 		// sessionStorage, não a URL: o Número de série é dado pessoal e não deve ficar no histórico do Totem.
 		sessionStorage.setItem('serialNumber', serial);
-		localStorage.removeItem('userData');
 		router.push('/dados');
 	};
 

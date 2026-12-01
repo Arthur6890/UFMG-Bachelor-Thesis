@@ -50,6 +50,13 @@ test('Número de série inexistente mostra o erro e volta ao início', async ({ 
 
 	await page.getByRole('link', { name: 'voltar ao início' }).click();
 	await expect(page).toHaveURL('/');
+	// Voltar ao início encerra a Sessão de atendimento: nada do Usuário fica no navegador do Totem.
+	await expect.poll(() => page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+});
+
+test('abrir /recarga sem Sessão de atendimento volta ao início', async ({ page }) => {
+	await page.goto('/recarga');
+	await expect(page).toHaveURL('/');
 });
 
 test('Recarga acima do limite fica na tela com a mensagem', async ({ page }) => {

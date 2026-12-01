@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { Inter } from 'next/font/google';
 import Spacer from '@/components/spacer';
 import ThinkingEmoji from 'public/images/pensando.gif';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import styles from '@/styles/recarga.module.scss';
 import { useRouter } from 'next/navigation';
 import useUserData from '@/hooks/use-user-data';
@@ -34,6 +34,11 @@ const Recarga: NextPage = () => {
 		localStorage.setItem('userRecharge', JSON.stringify(value.replace(',', '.')));
 		router.push('/sucesso');
 	};
+
+	// Sem Usuário na sessão (aberta direto ou depois de finalizar), não há o que recarregar: volta ao início.
+	useEffect(() => {
+		if (!localStorage.getItem('userData')) router.replace('/');
+	}, [router]);
 
 	const userData = useUserData();
 	if (!userData) {

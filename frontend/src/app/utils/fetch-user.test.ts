@@ -57,6 +57,23 @@ describe('fetchUser', () => {
 		});
 	});
 
+	// Um 200 fora do formato (ex.: proxy no meio do caminho) não pode quebrar nem travar a /dados.
+	it.each([
+		['corpo que não é JSON', new Response('<html>', { status: 200 })],
+		['JSON sem o Usuário', new Response(JSON.stringify({ message: 'x' }), { status: 200 })],
+		[
+			'Usuário incompleto',
+			new Response(JSON.stringify({ data: { serialNumber: '1' } }), { status: 200 }),
+		],
+	])('trata 200 com %s como erro temporário', async (_label, response) => {
+		mockFetch(async () => response);
+		expect(await fetchUser('1')).toEqual({
+			ok: false,
+			message: 'Não foi possível buscar seus dados.',
+			retryable: true,
+		});
+	});
+
 	it('usa mensagem padrão quando o erro não traz mensagem', async () => {
 		mockFetch(async () => new Response('<html>', { status: 503 }));
 		expect(await fetchUser('1')).toEqual({

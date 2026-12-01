@@ -27,7 +27,12 @@ npm run build
 
 ### Teste e2e (Playwright)
 
-`npm run test:e2e` sobe sozinho a API (porta 3101) e o Next em build de produção (porta 3100), apontando para o banco `totem_test` do docker-compose. Antes, roda a migração e o seed. As portas não conflitam com o seu `npm run dev`. Só precisa do Postgres no ar (`docker compose up -d --wait` na raiz). Na primeira vez, instale o navegador com `npx playwright install chromium` (cerca de 150 MB).
+`npm run test:e2e` sobe sozinho a API (porta 3101) e o Next em build de produção (porta 3100), apontando para o banco `totem_test` do docker-compose. Antes, roda a migração e o seed. As portas não conflitam com o seu `npm run dev`. Só precisa do Postgres no ar (`docker compose up -d --wait` na raiz).
+
+Não rode o e2e **ao mesmo tempo** que:
+
+- o `npm run dev` do backend, porque o e2e recompila `backend/dist`, a mesma pasta que o dev usa;
+- os testes de integração do backend, porque os dois usam o banco `totem_test` e os de integração o esvaziam ao terminar. Na primeira vez, instale o navegador com `npx playwright install chromium` (cerca de 150 MB).
 
 Os cenários ficam em [e2e/totem.spec.ts](e2e/totem.spec.ts) e rodam numa janela de 1280×720:
 
@@ -102,4 +107,4 @@ A saudação de [Greetings](src/components/greetings/index.tsx) segue estas faix
 
 - **Leitura NFC simulada** por campo de texto.
 - **Layout com tamanhos fixos em px**, pensado para a tela do Totem. Em telas baixas, a tela inicial rola.
-- **`/recarga` aberta direto, sem passar por `/dados`,** fica em "Carregando dados..." (não há Usuário na sessão).
+- **Sem tempo de inatividade:** se o Usuário for embora no meio, os dados dele ficam na tela até alguém tocar em algo. Voltar ao início (por qualquer caminho) apaga a sessão.
