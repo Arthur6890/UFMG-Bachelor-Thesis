@@ -1,20 +1,27 @@
 version: 2
+# cooldown: espera 7 dias antes de propor uma versão nova; pacotes maliciosos costumam ser retirados nesse prazo.
 updates:
   - package-ecosystem: npm
     directory: /backend
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: chore
   - package-ecosystem: npm
     directory: /frontend
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: chore
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: chore

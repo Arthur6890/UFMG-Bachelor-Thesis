@@ -8,7 +8,7 @@ const rootEnvFile = path.resolve(__dirname, '..', '.env');
 const root = existsSync(rootEnvFile) ? parseEnv(readFileSync(rootEnvFile, 'utf8')) : {};
 if (!root.POSTGRES_USER || !root.POSTGRES_PASSWORD || !root.POSTGRES_DB) {
 	throw new Error(
-		'O e2e precisa do .env da raiz: cp .env.example .env && docker compose up -d --wait',
+		'O e2e precisa do .env da raiz: cp .env.example .env && docker compose up -d --wait postgres',
 	);
 }
 const databaseUrl = `postgres://${encodeURIComponent(root.POSTGRES_USER)}:${encodeURIComponent(root.POSTGRES_PASSWORD)}@127.0.0.1:5433/${root.POSTGRES_DB}_test`;
@@ -17,6 +17,9 @@ const databaseUrl = `postgres://${encodeURIComponent(root.POSTGRES_USER)}:${enco
 const API_PORT = 3101;
 const WEB_PORT = 3100;
 const TOTEM_API_KEY = 'chave-do-e2e-com-pelo-menos-32-caracteres';
+// O standalone não inclui os arquivos estáticos: o Dockerfile copia, e aqui fazemos o mesmo (sem cp, que não existe no Windows).
+const COPY_STATIC_INTO_STANDALONE =
+	"const fs=require('fs');fs.cpSync('.next/static','.next/standalone/.next/static',{recursive:true});fs.cpSync('public','.next/standalone/public',{recursive:true})";
 
 export default defineConfig({
 	testDir: 'e2e',
@@ -51,12 +54,17 @@ export default defineConfig({
 			},
 		},
 		{
-			// Build de produção: o e2e testa o que vai ser publicado, não o modo dev.
-			command: `npm run build && npx next start -p ${WEB_PORT}`,
+			// O mesmo servidor standalone da imagem Docker (frontend/Dockerfile): o e2e testa o que vai ser publicado.
+			command: `npm run build && node -e "${COPY_STATIC_INTO_STANDALONE}" && node .next/standalone/server.js`,
 			port: WEB_PORT,
 			timeout: 300_000,
 			reuseExistingServer: false,
-			env: { API_URL: `http://127.0.0.1:${API_PORT}`, TOTEM_API_KEY },
+			env: {
+				API_URL: `http://127.0.0.1:${API_PORT}`,
+				TOTEM_API_KEY,
+				PORT: String(WEB_PORT),
+				HOSTNAME: '127.0.0.1',
+			},
 		},
 	],
 });
