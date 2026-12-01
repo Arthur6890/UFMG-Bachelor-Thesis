@@ -31,6 +31,9 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
+	// Não deixa dado para o próximo a usar o banco de teste (o e2e usa o mesmo totem_test).
+	await db.delete(recharges);
+	await db.delete(users);
 	await pool.end();
 });
 

@@ -71,11 +71,10 @@
 	color: #fff;
 }
 
+// No fluxo, empurrada para o fim: com position absolute ela cobria o botão "finalizar" em telas baixas.
 .ufmg {
-	position: absolute;
 	width: 160px;
 	height: 69px;
-	margin: 0 auto;
-	left: 30%;
-	bottom: 0;
+	flex-shrink: 0;
+	margin: auto auto 0;
 }

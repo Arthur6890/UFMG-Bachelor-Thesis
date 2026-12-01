@@ -8,7 +8,7 @@ Interface do **Totem** em que o Usuário consulta o Saldo e faz a Recarga da Car
 - **SCSS Modules** (`sass`)
 - Fonte Inter via `next/font/google`
 - ESLint 9 (`eslint-config-next`) + Prettier
-- **Vitest** + Testing Library (jsdom)
+- **Vitest** + Testing Library (jsdom) para unidade, **Playwright** para o fluxo no navegador
 
 ## Como rodar
 
@@ -18,11 +18,27 @@ O [backend](../backend/README.md) precisa estar rodando (porta 3001 por padrão)
 cp .env.example .env   # API_URL e TOTEM_API_KEY (a mesma chave do backend/.env)
 npm install
 npm run dev            # http://localhost:3000
-npm test
+npm test               # unidade (Vitest)
+npm run test:e2e       # fluxo crítico no navegador (Playwright)
 npm run lint
 npm run typecheck
 npm run build
 ```
+
+### Teste e2e (Playwright)
+
+`npm run test:e2e` sobe sozinho a API (porta 3101) e o Next em build de produção (porta 3100), apontando para o banco `totem_test` do docker-compose. Antes, roda a migração e o seed. As portas não conflitam com o seu `npm run dev`. Só precisa do Postgres no ar (`docker compose up -d --wait` na raiz).
+
+Não rode o e2e **ao mesmo tempo** que:
+
+- o `npm run dev` do backend, porque o e2e recompila `backend/dist`, a mesma pasta que o dev usa;
+- os testes de integração do backend, porque os dois usam o banco `totem_test` e os de integração o esvaziam ao terminar. Na primeira vez, instale o navegador com `npx playwright install chromium` (cerca de 150 MB).
+
+Os cenários ficam em [e2e/totem.spec.ts](e2e/totem.spec.ts) e rodam numa janela de 1280×720:
+
+- **Fluxo crítico:** `/` → `/dados` → `/recarga` → `/sucesso` → finalizar, conferindo que o Saldo subiu exatamente o valor recarregado e que a sessão ficou vazia.
+- **Número de série inexistente:** mostra "Usuário não encontrado" e volta ao início.
+- **Valor acima do limite:** a mensagem aparece e a tela continua em `/recarga`.
 
 ## BFF: o navegador nunca chama a API
 
@@ -39,19 +55,20 @@ O BFF repassa o status e o corpo da API. Se a API estiver fora do ar, responde 5
 
 | Rota | Arquivo | O que faz |
 |---|---|---|
-| `/` | [src/app/page.tsx](src/app/page.tsx) | Tela inicial. Simula a leitura NFC: um campo recebe o Número de série e o botão **Buscar** chama `GET /api/users/:serialNumber`, salva a resposta no `localStorage` (`userData`) e vai para `/dados`. |
-| `/dados` | [src/app/dados/page.tsx](src/app/dados/page.tsx) | Saudação conforme o horário, nome, foto de perfil (ou as iniciais, se não houver foto) e Saldo em BRL. Botão **fazer recarga** leva para `/recarga`. |
-| `/recarga` | [src/app/recarga/page.tsx](src/app/recarga/page.tsx) | Campo para o valor em reais (`25`, `25,50` ou `25.50`). **confirmar** converte para centavos e chama `POST /api/users/:serialNumber/recharges`. Se a API recusar, mostra a mensagem e fica na tela; se aceitar, vai para `/sucesso`. |
-| `/sucesso` | [src/app/sucesso/page.tsx](src/app/sucesso/page.tsx) | "Recarga Finalizada!" com o valor recarregado. **finalizar** limpa todo o `localStorage` e volta para `/`, encerrando a Sessão de atendimento. |
+| `/` | [src/app/page.tsx](src/app/page.tsx) | Tela inicial. Mostra a instrução "aproxime sua carteirinha do sensor" e simula a leitura NFC: um campo recebe o Número de série, e **Buscar** (ou Enter) guarda o número no `sessionStorage` e vai para `/dados`. |
+| `/dados` | [src/app/dados/page.tsx](src/app/dados/page.tsx) | Busca o Usuário pelo BFF. Enquanto busca, mostra "Carregando seus dados...". Se der erro, mostra a mensagem com **tentar de novo** (erro temporário: 429, 5xx, rede) e **voltar ao início**. Se der certo, mostra saudação, nome, foto (ou iniciais) e Saldo, e o botão **fazer recarga**. Sem Número de série na sessão, volta para `/`. |
+| `/recarga` | [src/app/recarga/page.tsx](src/app/recarga/page.tsx) | Campo para o valor em reais (`25`, `25,50` ou `25.50`). **confirmar** converte para centavos e chama `POST /api/users/:serialNumber/recharges`. O botão trava durante o envio (um clique duplo não faz duas Recargas). Se a API recusar o valor (400), mostra a mensagem para o Usuário corrigir; nos outros erros, oferece **tentar de novo**. |
+| `/sucesso` | [src/app/sucesso/page.tsx](src/app/sucesso/page.tsx) | "Recarga Finalizada!" com o valor recarregado. **finalizar** limpa o `localStorage` e o `sessionStorage` e volta para `/`, encerrando a Sessão de atendimento. |
 
 ### Estado entre telas
 
-Não há gerenciador de estado global. As telas trocam dados pelo `localStorage`:
+Não há gerenciador de estado global. As telas trocam dados pelo navegador:
 
-| Chave | Escrita em | Lida por | Conteúdo |
-|---|---|---|---|
-| `userData` | `/` | `useUserData` (`/dados`, `/recarga`) | Resposta de `GET /api/users/:serialNumber`: `{ data: { serialNumber, name, surname, balanceCents, profilePhotoUrl } }` |
-| `userRecharge` | `/recarga` | `useUserRecharge` (`/sucesso`) | Valor em reais, com ponto decimal, como string JSON |
+| Onde | Chave | Escrita em | Lida por | Conteúdo |
+|---|---|---|---|---|
+| `sessionStorage` | `serialNumber` | `/` | `useUserLookup` (`/dados`) | Número de série digitado. Fica fora da URL por ser dado pessoal |
+| `localStorage` | `userData` | `/dados` | `useUserData` (`/recarga`) | `{ data: { serialNumber, name, surname, balanceCents, profilePhotoUrl } }` |
+| `localStorage` | `userRecharge` | `/recarga` | `useUserRecharge` (`/sucesso`) | Valor em reais, com ponto decimal, como string JSON |
 
 Dinheiro chega da API em centavos inteiros (`balanceCents`) e só vira reais na exibição, em `formatBalanceValue`.
 
@@ -60,23 +77,27 @@ Dinheiro chega da API em centavos inteiros (`balanceCents`) e só vira reais na 
 ```
 frontend/
 ├── public/images/            ← logo, artes da tela inicial, GIFs (pensando, check), logo UFMG
+├── e2e/totem.spec.ts         ← testes do fluxo no navegador (Playwright)
 ├── src/
 │   ├── app/                  ← rotas (App Router) e layout raiz
 │   │   ├── page.tsx          ← /
 │   │   ├── dados/ recarga/ sucesso/
 │   │   ├── api/users/...     ← BFF (route handlers, rodam no servidor)
 │   │   └── utils/
+│   │       ├── api-error.ts             ← mensagem de erro do BFF e de falha de rede
 │   │       ├── capitalize-string.ts     ← primeira letra maiúscula
+│   │       ├── fetch-user.ts            ← busca o Usuário e diz se vale tentar de novo
 │   │       ├── format-balance-value.ts  ← centavos → "R$ 0,00" (pt-BR)
 │   │       ├── get-initials.ts          ← iniciais no lugar da foto
 │   │       ├── reais-to-cents.ts        ← "25,50" → 2550; NaN se o formato for inválido
-│   │       └── submit-recharge.ts       ← envia a Recarga ao BFF e devolve ok ou a mensagem de erro
+│   │       └── submit-recharge.ts       ← envia a Recarga e diz se vale tentar de novo
 │   ├── server/api-proxy.ts   ← chamada à API com a chave do Totem (só no servidor)
-│   ├── components/           ← button, greetings, spacer
-│   ├── hooks/                ← use-user-data, use-user-recharge (leem o localStorage)
+│   ├── components/           ← button, error-message, greetings, spacer
+│   ├── hooks/                ← use-user-lookup (busca em /dados), use-user-data, use-user-recharge
 │   ├── interface/user.ts     ← tipo User
 │   ├── mock/user.ts          ← Usuário de exemplo (o mesmo do seed do backend)
 │   └── styles/               ← SCSS Modules de cada tela
+├── playwright.config.ts
 └── vitest.config.mts
 ```
 
@@ -84,10 +105,6 @@ A saudação de [Greetings](src/components/greetings/index.tsx) segue estas faix
 
 ## Limitações conhecidas
 
-Ficam para a Fase 4 do [plano](../docs/plano-ai-first.md):
-
-- **Número de série inexistente:** a tela inicial salva a resposta 404 e vai para `/dados` assim mesmo, e a tela quebra.
-- **Erros só na `/recarga`, sem estilo:** falta tratar 404, 429 e falha de rede com mensagens e um botão de tentar de novo.
-- **Layout:** em telas com 720 px de altura, a logo da UFMG cobre o botão **finalizar**.
-- Sobras do `create-next-app`: título "Create Next App", `<html lang="en">`, `src/app/page.module.css`, `src/styles/globals.css` e SVGs em `public/`.
 - **Leitura NFC simulada** por campo de texto.
+- **Layout com tamanhos fixos em px**, pensado para a tela do Totem. Em telas baixas, a tela inicial rola.
+- **Sem tempo de inatividade:** se o Usuário for embora no meio, os dados dele ficam na tela até alguém tocar em algo. Voltar ao início (por qualquer caminho) apaga a sessão.

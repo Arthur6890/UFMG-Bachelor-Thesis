@@ -31,6 +31,7 @@ describe('submitRecharge', () => {
 		expect(await submitRecharge('1', 'abc')).toEqual({
 			ok: false,
 			message: 'Valor de recarga inválido',
+			retryable: false,
 		});
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
@@ -49,6 +50,7 @@ describe('submitRecharge', () => {
 		expect(await submitRecharge('1', '600')).toEqual({
 			ok: false,
 			message: 'Valor acima do limite de recarga',
+			retryable: false,
 		});
 	});
 
@@ -57,6 +59,24 @@ describe('submitRecharge', () => {
 		expect(await submitRecharge('1', '25')).toEqual({
 			ok: false,
 			message: 'Não foi possível fazer a Recarga.',
+			retryable: true,
 		});
+	});
+
+	it('trata falha de rede com mensagem em português e oferece tentar de novo', async () => {
+		vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+		expect(await submitRecharge('1', '25')).toEqual({
+			ok: false,
+			message: 'Sem conexão com o sistema. Verifique a rede e tente de novo.',
+			retryable: true,
+		});
+	});
+
+	it.each([
+		[404, 'Usuário não encontrado'],
+		[429, 'Muitas requisições. Tente de novo em instantes.'],
+	])('oferece tentar de novo quando a recusa não é do valor (%i)', async (status, message) => {
+		mockFetch(new Response(JSON.stringify({ message }), { status }));
+		expect(await submitRecharge('1', '25')).toEqual({ ok: false, message, retryable: true });
 	});
 });

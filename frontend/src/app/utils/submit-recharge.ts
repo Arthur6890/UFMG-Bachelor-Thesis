@@ -1,8 +1,8 @@
+import { NETWORK_ERROR, readErrorMessage } from './api-error';
 import { reaisToCents } from './reais-to-cents';
 
-export type SubmitRechargeResult = { ok: true } | { ok: false; message: string };
-
-const DEFAULT_ERROR = 'Não foi possível fazer a Recarga.';
+export type SubmitRechargeResult =
+	{ ok: true } | { ok: false; message: string; retryable: boolean };
 
 export async function submitRecharge(
 	serialNumber: string,
@@ -10,20 +10,25 @@ export async function submitRecharge(
 ): Promise<SubmitRechargeResult> {
 	const amountCents = reaisToCents(value);
 	if (Number.isNaN(amountCents)) {
-		return { ok: false, message: 'Valor de recarga inválido' };
+		return { ok: false, message: 'Valor de recarga inválido', retryable: false };
 	}
-	const response = await fetch(`/api/users/${encodeURIComponent(serialNumber)}/recharges`, {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ amountCents }),
-	});
+	let response: Response;
+	try {
+		response = await fetch(`/api/users/${encodeURIComponent(serialNumber)}/recharges`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ amountCents }),
+		});
+	} catch {
+		return { ok: false, message: NETWORK_ERROR, retryable: true };
+	}
 	if (response.ok) {
 		return { ok: true };
 	}
-	const body: unknown = await response.json().catch(() => null);
-	const message =
-		body && typeof body === 'object' && 'message' in body && typeof body.message === 'string'
-			? body.message
-			: DEFAULT_ERROR;
-	return { ok: false, message };
+	return {
+		ok: false,
+		message: await readErrorMessage(response, 'Não foi possível fazer a Recarga.'),
+		// 400 é o valor digitado: o Usuário corrige o campo; o resto pode dar certo tentando de novo.
+		retryable: response.status !== 400,
+	};
 }

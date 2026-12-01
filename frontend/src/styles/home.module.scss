@@ -4,8 +4,9 @@
 	align-items: center;
 	background: #192639;
 	width: 100%;
-	height: 100vh;
-	overflow: hidden;
+	// min-height e sem overflow hidden: em telas baixas a página rola em vez de esconder o campo de leitura.
+	min-height: 100vh;
+	padding-bottom: 24px;
 }
 
 .title {
@@ -22,4 +23,25 @@
 .icon {
 	width: 400px;
 	height: 434px;
+}
+
+// Instrução do Totem real (o sensor NFC); mesmo visual do antigo botão, mas não é clicável.
+.instruction {
+	margin: 0 53px;
+	padding: 13px;
+	border-radius: 5px;
+	border: 3px solid #fff;
+	color: #fff;
+	text-align: center;
+	font-size: 16px;
+	line-height: 20px;
+	font-weight: 700;
+	text-transform: uppercase;
+}
+
+// Campo que simula a leitura NFC no protótipo.
+.simulatedReader {
+	display: flex;
+	gap: 8px;
+	margin-top: 12px;
 }

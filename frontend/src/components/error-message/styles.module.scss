@@ -1,0 +1,27 @@
+.main {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin: 24px 53px;
+}
+
+.message {
+	color: #fff;
+	text-align: center;
+	font-size: 24px;
+	font-weight: 600;
+}
+
+// Mesmo visual dos botões do Totem (.confirm de recarga e sucesso).
+.button {
+	cursor: pointer;
+	text-align: center;
+	font-size: 22px;
+	font-weight: 700;
+	text-transform: uppercase;
+	border-radius: 5px;
+	border: 3px solid #fff;
+	padding: 13px;
+	background: none;
+	color: #fff;
+}
