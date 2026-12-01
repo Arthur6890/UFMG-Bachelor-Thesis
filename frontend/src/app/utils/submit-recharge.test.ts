@@ -10,16 +10,33 @@ function mockFetch(response: Response) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('submitRecharge', () => {
-	it('envia o valor para a API, codificado na URL', async () => {
-		const fetchMock = mockFetch(new Response('{}', { status: 200 }));
+	it('envia o valor em centavos para o BFF do próprio site', async () => {
+		const fetchMock = mockFetch(new Response('{}', { status: 201 }));
 		await submitRecharge('1', '25,50');
-		expect(fetchMock).toHaveBeenCalledWith('http://127.0.0.1:3001/user/1/25%2C50', {
+		expect(fetchMock).toHaveBeenCalledWith('/api/users/1/recharges', {
 			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ amountCents: 2550 }),
 		});
 	});
 
+	it('codifica o Número de série na URL', async () => {
+		const fetchMock = mockFetch(new Response('{}', { status: 201 }));
+		await submitRecharge('a/b', '1');
+		expect(fetchMock.mock.calls[0][0]).toBe('/api/users/a%2Fb/recharges');
+	});
+
+	it('nem chama o BFF quando o valor digitado não é dinheiro', async () => {
+		const fetchMock = mockFetch(new Response('{}', { status: 201 }));
+		expect(await submitRecharge('1', 'abc')).toEqual({
+			ok: false,
+			message: 'Valor de recarga inválido',
+		});
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
 	it('devolve ok quando a API aceita a Recarga', async () => {
-		mockFetch(new Response('{}', { status: 200 }));
+		mockFetch(new Response('{}', { status: 201 }));
 		expect(await submitRecharge('1', '25')).toEqual({ ok: true });
 	});
 

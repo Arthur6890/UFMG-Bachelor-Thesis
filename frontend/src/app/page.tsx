@@ -20,7 +20,7 @@ export default function Home() {
 
 	const handleLogin = async (serialNumber: string) => {
 		try {
-			const response = await fetch(`http://127.0.0.1:3001/user/${serialNumber}`, {
+			const response = await fetch(`/api/users/${encodeURIComponent(serialNumber)}`, {
 				method: 'GET',
 			});
 			const user: User = await response.json();

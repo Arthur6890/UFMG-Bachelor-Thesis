@@ -4,6 +4,16 @@ const envSchema = z.object({
 	PORT: z.coerce.number().int().positive().default(3001),
 	MAX_RECHARGE_CENTS: z.coerce.number().int().positive().default(50000),
 	DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+	// Segredo compartilhado com o servidor do Next (BFF, ADR 0002); curta demais seria adivinhável.
+	TOTEM_API_KEY: z.string().min(32),
+	// Origem exata do frontend: CORS nunca com *.
+	ALLOWED_ORIGIN: z
+		.url({ protocol: /^https?$/ })
+		// O Zod roda o refine mesmo se a URL já for inválida: canParse evita que new URL lance.
+		.refine((value) => URL.canParse(value) && new URL(value).origin === value, {
+			message: 'use só a origem, sem barra no fim nem caminho (ex.: http://localhost:3000)',
+		}),
+	RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(60),
 });
 
 export type Env = z.infer<typeof envSchema>;
