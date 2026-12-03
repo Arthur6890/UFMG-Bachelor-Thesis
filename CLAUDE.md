@@ -19,7 +19,7 @@ Rode dentro de `backend/` ou de `frontend/`:
 | `npm run test:integration` | Vitest contra o Postgres real (`totem_test`) | — |
 | `npm run test:e2e` | — | Playwright: sobe API (3101) e Next (3100) contra o `totem_test` e roda o fluxo crítico. Não rode junto com o `dev` do backend nem com `test:integration` (mesmo `dist` e mesmo banco) |
 | `npm run db:generate` | gera migração em `drizzle/` a partir de `src/db/schema.ts` | — |
-| `npm run db:migrate` / `db:seed` | aplica as migrações / insere o Usuário de exemplo | — |
+| `npm run db:migrate` / `db:seed` | aplica as migrações / insere os Usuários dos chaveiros NFC | — |
 
 Pilha completa em Docker: `cp .env.example .env && docker compose up --build` na raiz sobe Postgres, migração e seed (serviço `migrate`), API (sem porta exposta) e Totem em http://localhost:3000.
 

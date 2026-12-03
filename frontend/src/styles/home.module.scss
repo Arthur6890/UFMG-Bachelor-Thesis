@@ -39,9 +39,9 @@
 	text-transform: uppercase;
 }
 
-// Campo que simula a leitura NFC no protótipo.
-.simulatedReader {
-	display: flex;
-	gap: 8px;
+// Estado da conexão da tela com o servidor: discreto, só para quem monta ou testa o Totem.
+.readerStatus {
 	margin-top: 12px;
+	color: #9aa7b8;
+	font-size: 14px;
 }

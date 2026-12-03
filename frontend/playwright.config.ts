@@ -39,7 +39,7 @@ export default defineConfig({
 	],
 	webServer: [
 		{
-			// Migração e seed antes de subir: o Usuário de Número de série "1" sempre existe.
+			// Migração e seed antes de subir: os Usuários dos chaveiros sempre existem.
 			command: 'npm run db:migrate && npm run db:seed && node dist/server.js',
 			cwd: '../backend',
 			port: API_PORT,

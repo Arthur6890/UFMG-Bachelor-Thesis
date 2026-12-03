@@ -1,15 +1,14 @@
 import { db, pool } from './client';
 import { users } from './schema';
 
-// Os mesmos dados de frontend/src/mock/user.ts. Não há dados de produção a migrar da versão antiga.
+// Um Usuário fictício por chaveiro NFC (MIFARE Classic 1K). O Número de série é o UID de fábrica,
+// no formato em que o Chrome o entrega pelo Web NFC. Não há dados de produção a migrar da versão antiga.
 const seedUsers: (typeof users.$inferInsert)[] = [
-	{
-		serialNumber: '1',
-		name: 'Arthur',
-		surname: 'Pereira Ramos Amaral',
-		balanceCents: 50012,
-		profilePhotoUrl: null,
-	},
+	{ serialNumber: '1d:e6:39:d5', name: 'Ana', surname: 'Beatriz Souza', balanceCents: 4250 },
+	{ serialNumber: '3d:ca:39:d5', name: 'Bruno', surname: 'Carvalho Lima', balanceCents: 1890 },
+	{ serialNumber: 'fd:32:30:d4', name: 'Carla', surname: 'Mendes Rocha', balanceCents: 0 },
+	{ serialNumber: 'fd:28:30:d5', name: 'Diego', surname: 'Ferreira Alves', balanceCents: 12075 },
+	{ serialNumber: '7d:9b:30:d4', name: 'Elisa', surname: 'Martins Costa', balanceCents: 560 },
 ];
 
 async function main() {

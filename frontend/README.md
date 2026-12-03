@@ -83,19 +83,23 @@ frontend/
 │   │   ├── page.tsx          ← /
 │   │   ├── dados/ recarga/ sucesso/
 │   │   ├── api/users/...     ← BFF (route handlers, rodam no servidor)
+│   │   ├── api/card-reads/   ← recebe a leitura do Leitor (POST) e avisa a tela (events, SSE)
+│   │   ├── leitor/page.tsx   ← página do Leitor, aberta no celular (Web NFC)
 │   │   └── utils/
 │   │       ├── api-error.ts             ← mensagem de erro do BFF e de falha de rede
 │   │       ├── capitalize-string.ts     ← primeira letra maiúscula
+│   │       ├── card-read.ts             ← validação (Zod) do Número de série lido
 │   │       ├── fetch-user.ts            ← busca o Usuário e diz se vale tentar de novo
 │   │       ├── format-balance-value.ts  ← centavos → "R$ 0,00" (pt-BR)
 │   │       ├── get-initials.ts          ← iniciais no lugar da foto
+│   │       ├── send-card-read.ts        ← o Leitor envia a leitura ao Totem
 │   │       ├── reais-to-cents.ts        ← "25,50" → 2550; NaN se o formato for inválido
 │   │       └── submit-recharge.ts       ← envia a Recarga e diz se vale tentar de novo
 │   ├── server/api-proxy.ts   ← chamada à API com a chave do Totem (só no servidor)
+│   ├── server/card-reads.ts  ← telas que esperam leitura (em memória, um processo)
 │   ├── components/           ← button, error-message, greetings, spacer
-│   ├── hooks/                ← use-user-lookup (busca em /dados), use-user-data, use-user-recharge
+│   ├── hooks/                ← use-card-reader (SSE na tela inicial), use-user-lookup (busca em /dados), use-user-data, use-user-recharge
 │   ├── interface/user.ts     ← tipo User
-│   ├── mock/user.ts          ← Usuário de exemplo (o mesmo do seed do backend)
 │   └── styles/               ← SCSS Modules de cada tela
 ├── playwright.config.ts
 └── vitest.config.mts
@@ -105,6 +109,6 @@ A saudação de [Greetings](src/components/greetings/index.tsx) segue estas faix
 
 ## Limitações conhecidas
 
-- **Leitura NFC simulada** por campo de texto.
+- **Leitor NFC é um celular** com Chrome no Android, ligado por USB (passo a passo no [README da raiz](../README.md#leitor-nfc-com-o-celular)).
 - **Layout com tamanhos fixos em px**, pensado para a tela do Totem. Em telas baixas, a tela inicial rola.
 - **Sem tempo de inatividade:** se o Usuário for embora no meio, os dados dele ficam na tela até alguém tocar em algo. Voltar ao início (por qualquer caminho) apaga a sessão.

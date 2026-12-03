@@ -21,7 +21,7 @@ docker compose up -d --wait postgres
 cp .env.example .env
 npm install
 npm run db:migrate   # cria as tabelas (migrações em drizzle/)
-npm run db:seed      # insere o Usuário de exemplo (Número de série "1")
+npm run db:seed      # insere os 5 Usuários dos chaveiros NFC (ver README da raiz)
 npm run dev          # API na porta 3001, recompila a cada mudança
 ```
 
@@ -62,7 +62,7 @@ backend/
 │   │   ├── schema.ts         ← tabelas users e recharges (Drizzle)
 │   │   ├── client.ts         ← pool de conexões
 │   │   ├── migrate.ts        ← aplica as migrações (`npm run db:migrate`)
-│   │   └── seed.ts           ← Usuário de exemplo (`npm run db:seed`)
+│   │   └── seed.ts           ← Usuários dos chaveiros NFC (`npm run db:seed`)
 │   └── routes/
 │       └── users.routes.ts   ← rotas /users
 └── vitest.config.ts          ← projetos `unit` e `integration`
