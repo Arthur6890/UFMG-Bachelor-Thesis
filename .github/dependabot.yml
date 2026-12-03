@@ -42,3 +42,11 @@ updates:
       default-days: 7
     commit-message:
       prefix: chore
+  - package-ecosystem: terraform
+    directory: /infra
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore

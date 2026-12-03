@@ -27,7 +27,7 @@ Para desenvolver: `docker compose up -d --wait postgres` sobe só o Postgres na 
 
 Deploy na AWS (`infra/`, Terraform, ADR 0003): CloudFront → EC2 com o mesmo compose. Toda ação na conta AWS (`apply`, `destroy`) é do Arthur; o Claude só roda `terraform fmt`/`validate`. Passos em `infra/README.md`.
 
-CI (`.github/workflows/ci.yml`): backend e frontend (lint, typecheck, testes, build), integração e e2e contra Postgres, build das imagens, gitleaks, Semgrep e título do PR. Actions fixadas por SHA.
+CI (`.github/workflows/ci.yml`): backend e frontend (lint, typecheck, testes, build), integração e e2e contra Postgres, build das imagens, `terraform fmt`/`validate` da `infra/`, gitleaks, Semgrep e título do PR. Actions fixadas por SHA.
 
 Variáveis de ambiente: copie `backend/.env.example` para `backend/.env` e `frontend/.env.example` para `frontend/.env`. `TOTEM_API_KEY` precisa ser igual nos dois. As do backend são validadas com Zod em `backend/src/env.ts` (valor inválido impede a API de subir); as do frontend em `frontend/src/server/api-proxy.ts`.
 

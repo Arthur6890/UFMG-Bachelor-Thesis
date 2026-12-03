@@ -35,4 +35,4 @@ POSTGRES_DB=totem
 TOTEM_API_KEY=${totem_api_key}
 EOF
 
-docker compose -f docker-compose.yml -f infra/docker-compose.aws.yml up -d --build --wait
+docker compose -f docker-compose.yml -f infra/docker-compose.aws.yml up -d --build

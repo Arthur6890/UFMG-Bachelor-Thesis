@@ -29,7 +29,7 @@ O Arthur não vai pagar o plano pago, então **a conta vai fechar**. O próprio 
   - um arquivo extra (`infra/docker-compose.aws.yml`) só abre a porta 80 e liga o reinício automático.
 - **Entrega do código:** na primeira inicialização, a EC2 clona o repositório (público) num commit fixo e roda `docker compose up --build`. Não há registro de imagens.
 - **HTTPS:** o **CloudFront** fica na frente, com o certificado padrão `*.cloudfront.net` e sem cache. A EC2 só aceita a porta 80 vinda dos IPs do CloudFront (prefix list gerenciada pela AWS).
-- **Banco:** Postgres em container, sem porta para fora da EC2, no disco criptografado da instância. Backup por snapshot manual do disco e `pg_dump`, com os comandos no `infra/README.md`.
+- **Banco:** Postgres em container, sem porta para fora da EC2, no disco criptografado da instância. Backup por snapshot manual do disco, com o comando no `infra/README.md`.
 - **Acesso:** SSM Session Manager, sem porta 22 e sem chave SSH.
 - **Segredos:** o Terraform gera `POSTGRES_PASSWORD` e `TOTEM_API_KEY` aleatórios, e a chave de exemplo do `.env.example` nunca vai para a nuvem. Os segredos ficam no estado local do Terraform, que é ignorado pelo git.
 - **IaC:** Terraform, com estado local.

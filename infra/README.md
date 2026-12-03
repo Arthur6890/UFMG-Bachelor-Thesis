@@ -24,13 +24,16 @@ O ciclo é **subir, gravar, destruir**: a conta está no Free plan, que acaba em
 
 ## Subir (apply)
 
-```bash
+Os comandos desta página rodam no PowerShell ou no Git Bash, na sua máquina, exceto os marcados como "dentro da sessão SSM".
+
+```powershell
 cd infra
 terraform init
-terraform apply -var "git_ref=$(git rev-parse origin/main)"
+git fetch origin
+terraform apply -var "git_ref=$(git rev-parse origin/feat/fase-6-deploy-aws)"
 ```
 
-- O `git_ref` é o commit que a EC2 vai clonar. Ele precisa estar no GitHub (pode ser o de uma branch já enviada).
+- O `git_ref` é o commit que a EC2 vai clonar. Ele precisa estar no GitHub **e conter a pasta `infra/`**, porque a EC2 usa o `infra/docker-compose.aws.yml` desse commit. A Fase 6 vive na branch `feat/fase-6-deploy-aws`, sem merge na `main`: a `main` não tem `infra/`, e com um commit dela o deploy falha com 502.
 - O `apply` mostra o plano e pede `yes`.
 - O CloudFront leva de 5 a 10 minutos para ficar pronto. Na EC2, instalar o Docker e fazer o build leva outros 5 a 10 minutos.
 - No fim, o Terraform mostra a saída `url` (https://xxxx.cloudfront.net). Abra e use o Número de série `1`.
@@ -38,8 +41,13 @@ terraform apply -var "git_ref=$(git rev-parse origin/main)"
 
 Para acompanhar o build:
 
-```bash
+```powershell
 aws ssm start-session --target "$(terraform output -raw instance_id)"
+```
+
+Dentro da sessão SSM:
+
+```bash
 sudo tail -f /var/log/cloud-init-output.log
 sudo docker compose -f /opt/totem/docker-compose.yml -f /opt/totem/infra/docker-compose.aws.yml ps
 ```
@@ -48,25 +56,21 @@ Para mudar o código no ar, rode o `apply` de novo com outro `git_ref`. A EC2 é
 
 ## Backup (snapshot manual)
 
-O Postgres guarda os dados no disco da EC2. Para um snapshot do disco:
+O Postgres guarda os dados no disco da EC2. O snapshot copia esse disco para fora da instância, então sobrevive ao `destroy`:
 
-```bash
-aws ec2 create-snapshot --volume-id "$(terraform output -raw root_volume_id)" --description "totem $(date +%F)"
+```powershell
+aws ec2 create-snapshot --volume-id "$(terraform output -raw root_volume_id)" --description "totem-ufmg"
 ```
 
-Para um dump lógico do banco, rode dentro da sessão SSM:
-
-```bash
-cd /opt/totem && sudo docker compose exec -T postgres pg_dump -U totem totem > /tmp/totem.sql
-```
+Para restaurar, crie um volume a partir do snapshot no console (EC2 → Snapshots → Create volume) e anexe numa instância.
 
 **O `destroy` não apaga snapshots manuais.** Depois de usar, apague com `aws ec2 delete-snapshot --snapshot-id <id>`, senão eles continuam gastando crédito.
 
 ## Destruir (destroy)
 
-```bash
+```powershell
 cd infra
-terraform destroy -var "git_ref=$(git rev-parse origin/main)"
+terraform destroy -var "git_ref=$(git rev-parse origin/feat/fase-6-deploy-aws)"
 ```
 
 Resultado esperado: `Destroy complete! Resources: 10 destroyed.` São eles:

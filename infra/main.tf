@@ -181,7 +181,6 @@ resource "aws_cloudfront_distribution" "totem" { # nosemgrep: terraform.aws.secu
     cached_methods           = ["GET", "HEAD"]
     cache_policy_id          = data.aws_cloudfront_cache_policy.disabled.id
     origin_request_policy_id = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
-    compress                 = true
   }
 
   restrictions {
