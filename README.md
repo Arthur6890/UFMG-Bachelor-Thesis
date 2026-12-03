@@ -87,9 +87,9 @@ Para desenvolver com recarga automática (`npm run dev`), suba só o banco com `
 
 O celular Android faz o papel do leitor embutido no Totem. Ele precisa ter NFC e o Chrome. Os passos abaixo são para Windows.
 
-1. Instale o `adb` (Android Platform Tools) no computador: `winget install Google.PlatformTools`.
+1. Instale o `adb` (Android Platform Tools) no computador: `winget install Google.PlatformTools`. Depois, **abra um terminal novo**: o `adb` só entra no PATH dos terminais abertos depois da instalação (sem isso, aparece `adb: command not found`).
 2. No celular, ative as **Opções do desenvolvedor** (toque 7 vezes em "Número da versão", nas informações do software), ligue a **Depuração USB** e deixe o **NFC** ligado.
-3. Ligue o celular no computador pelo cabo, rode `adb devices` e aceite a autorização que aparece no celular.
+3. Ligue o celular no computador pelo cabo e rode `adb devices`. Com a **tela do celular desbloqueada**, aparece o pedido "Permitir depuração USB?": marque "Sempre permitir deste computador" e toque em **Permitir**. O celular precisa aparecer como `device`. Se aparecer `unauthorized`, o pedido não foi aceito: desbloqueie a tela e procure o pedido. Se ele não aparecer, desplugue e plugue o cabo, ou rode `adb kill-server` e `adb devices` de novo.
 4. Rode `adb reverse tcp:3000 tcp:3000`. Agora o `localhost:3000` do celular é o Totem. O Chrome só libera NFC em HTTPS ou em `localhost`, por isso o cabo.
 5. No Chrome do celular, abra http://localhost:3000/leitor, toque em **iniciar leitura** e permita o NFC.
 6. No computador, abra http://localhost:3000 e encoste um chaveiro no celular.
