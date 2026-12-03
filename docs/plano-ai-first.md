@@ -109,3 +109,15 @@ Pronto quando: o fluxo completo funciona na URL pública; `destroy` foi testado 
 3. Gere três rascunhos de post (antes/depois de segurança, MongoDB→PostgreSQL com a recarga atômica, testes e CI) a partir de `docs/aprendizados/`. O Arthur edita e publica.
 
 Pronto quando: um desenvolvedor novo sobe o projeto lendo só o README; os links do README abrem.
+
+### Fase 8: leitor NFC com o celular
+
+Acrescentada depois da Fase 7, por ideia do Arthur: trocar a leitura simulada pelo NFC do celular, para demonstrar o fluxo de um totem real sem comprar um leitor. Decisões no [ADR 0004](adr/0004-leitor-nfc.md).
+
+1. Seed com um Usuário fictício por chaveiro NFC (o Número de série é o UID que o Chrome entrega); o Usuário `1` sai.
+2. Página `/leitor` para o celular (Web NFC), que envia cada leitura para `POST /api/card-reads`.
+3. A tela inicial ouve as leituras por SSE (`GET /api/card-reads/events`) e abre a Sessão de atendimento; o campo de digitação sai.
+4. O e2e simula o Leitor com o mesmo `POST`.
+5. README com o passo a passo do celular (`adb reverse`).
+
+Pronto quando: encostar um chaveiro no celular abre a Sessão de atendimento do Usuário certo na tela do Totem; o e2e passa sem NFC.

@@ -33,4 +33,5 @@ Os testes de integração em `backend/src/app.int.test.ts` cobrem 400, 401, 404,
 
 - **HTTPS:** só no deploy, com o CloudFront da branch `feat/fase-6-deploy-aws` (ADR 0003 daquela branch).
 - **Autenticação do Usuário:** o Totem é autoatendimento por aproximação, então quem está na frente dele pode usá-lo (ver ADR 0002).
+- **Autenticação do Leitor:** `POST /api/card-reads` não tem chave. Ele só é alcançável pelo próprio PC e pelo celular no cabo USB, e só aceita `application/json`, o que obriga um preflight de CORS que o Next não libera. O UID do chaveiro também pode ser clonado (ver [ADR 0004](adr/0004-leitor-nfc.md)).
 - **Rotação da chave do Totem:** manual, trocando nos dois `.env`.

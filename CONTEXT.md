@@ -16,7 +16,7 @@ _Evitar:_ usar "servidor" para o backend. O backend é a **API**.
 Cartão de identificação da UFMG que o Usuário usa como meio de pagamento dentro da universidade (restaurantes universitários, bibliotecas, lanchonetes).
 
 **Número de série**
-Identificador único de uma Carteirinha, lido por NFC ao aproximar o cartão do sensor. É por ele que se encontra o Usuário.
+Identificador único de uma Carteirinha, lido por NFC ao aproximar o cartão do Leitor. É por ele que se encontra o Usuário. No protótipo, é o UID de fábrica do chip (por exemplo, `1d:e6:39:d5`).
 _Evitar:_ "matrícula", "ID do usuário".
 
 **Saldo**
@@ -36,6 +36,10 @@ Operação de cobrar pelo uso da Carteirinha num ponto de venda. **Fora do escop
 **Totem**
 Terminal de autoatendimento automatizado, sem atendente, onde o Usuário faz a Recarga. O frontend é a interface do Totem.
 
+**Leitor**
+O sensor NFC do Totem, onde o Usuário aproxima a Carteirinha. No protótipo, é um celular Android com a página `/leitor` aberta, ligado ao Totem por USB (ver ADR 0004).
+_Evitar:_ "sensor" no código, "scanner".
+
 **Chave do Totem**
 Segredo que identifica o Totem (o sistema, não a pessoa) perante a API. Fica só no servidor do Totem e nunca chega ao navegador; sem ela a API recusa a chamada. No código: `TOTEM_API_KEY` (ver ADR 0002).
 _Evitar:_ "senha", "token do Usuário".
@@ -49,7 +53,12 @@ O ciclo de um Usuário no Totem: aproximar a Carteirinha, ver o Saldo, fazer a R
 - Uma **Carteirinha** tem um **Saldo**.
 - Uma **Recarga** aumenta o **Saldo**; um **Débito** o diminuiria (não implementado).
 - Uma **Sessão de atendimento** no **Totem** atende um único **Usuário**.
-- O **Totem** se identifica à API pela **Chave do Totem**; o **Usuário** não faz login.
+- O **Leitor** lê o **Número de série** e o entrega ao **Totem**, que abre a **Sessão de atendimento**.
+- O **Totem** se identifica à API pela **Leitor**
+O sensor NFC do Totem, onde o Usuário aproxima a Carteirinha. No protótipo, é um celular Android com a página `/leitor` aberta, ligado ao Totem por USB (ver ADR 0004).
+_Evitar:_ "sensor" no código, "scanner".
+
+**Chave do Totem**; o **Usuário** não faz login.
 
 ## Fora do escopo
 

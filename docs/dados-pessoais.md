@@ -24,6 +24,7 @@ A tabela `recharges` guarda também o valor, o instante e o resultado da tentati
 ## Fora do banco
 
 - **Navegador do Totem:** durante a Sessão de atendimento, o Usuário (nome, sobrenome, Saldo, foto) e o valor da Recarga ficam no `localStorage`. **Finalizar apaga tudo** para o próximo Usuário.
+- **Leitor (celular):** o Número de série lido passa do celular para o servidor do Totem e dele para a tela inicial (SSE), só em memória. Nada é gravado no caminho, e o celular não mostra o número.
 - **Logs do servidor:** erros inesperados são logados com o detalhe técnico, que pode incluir o Número de série usado na consulta. Nenhum log é devolvido ao Totem.
 
 ## Pendências

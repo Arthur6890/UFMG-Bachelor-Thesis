@@ -5,10 +5,16 @@ function toCents(text: string): number {
 	return Number(text.replace(/\D/g, ''));
 }
 
-async function searchCard(page: Page, serialNumber: string) {
+// Chaveiro do seed (Diego). Os testes rodam um de cada vez porque mexem no mesmo Saldo.
+const CARD = 'fd:28:30:d5';
+
+// Faz o papel do celular em /leitor: o mesmo POST que ele manda ao ler a Carteirinha.
+async function readCard(page: Page, serialNumber: string) {
 	await page.goto('/');
-	await page.getByLabel('Número de série da Carteirinha (leitura NFC simulada)').fill(serialNumber);
-	await page.getByRole('button', { name: 'Buscar' }).click();
+	// Antes de "pronto para leitura" a tela ainda não ouve o Leitor, e a leitura se perderia.
+	await expect(page.getByRole('status')).toHaveText('pronto para leitura');
+	const response = await page.request.post('/api/card-reads', { data: { serialNumber } });
+	expect(response.status()).toBe(202);
 }
 
 async function balanceOnScreen(page: Page): Promise<number> {
@@ -17,8 +23,8 @@ async function balanceOnScreen(page: Page): Promise<number> {
 	return toCents(await balance.innerText());
 }
 
-test('fluxo crítico: busca, Recarga, sucesso e finalizar', async ({ page }) => {
-	await searchCard(page, '1');
+test('fluxo crítico: leitura, Recarga, sucesso e finalizar', async ({ page }) => {
+	await readCard(page, CARD);
 	await expect(page).toHaveURL('/dados');
 	const before = await balanceOnScreen(page);
 
@@ -36,12 +42,12 @@ test('fluxo crítico: busca, Recarga, sucesso e finalizar', async ({ page }) => 
 	await expect(page).toHaveURL('/');
 	expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
 
-	await searchCard(page, '1');
+	await readCard(page, CARD);
 	expect(await balanceOnScreen(page)).toBe(before + 1025);
 });
 
 test('Número de série inexistente mostra o erro e volta ao início', async ({ page }) => {
-	await searchCard(page, '999999');
+	await readCard(page, '999999');
 	await expect(page).toHaveURL('/dados');
 	// filter: o Next também tem um role=alert (anunciador de rotas).
 	await expect(page.getByRole('alert').filter({ hasText: 'Usuário não encontrado' })).toBeVisible();
@@ -60,7 +66,7 @@ test('abrir /recarga sem Sessão de atendimento volta ao início', async ({ page
 });
 
 test('Recarga acima do limite fica na tela com a mensagem', async ({ page }) => {
-	await searchCard(page, '1');
+	await readCard(page, CARD);
 	await page.getByRole('link', { name: 'fazer recarga' }).click();
 	await page.getByLabel('Valor da Recarga em reais').fill('600');
 	await page.getByRole('button', { name: 'confirmar' }).click();
@@ -69,4 +75,10 @@ test('Recarga acima do limite fica na tela com a mensagem', async ({ page }) => 
 		page.getByRole('alert').filter({ hasText: 'Valor acima do limite de recarga' }),
 	).toBeVisible();
 	await expect(page).toHaveURL('/recarga');
+});
+
+test('sem NFC no navegador, o Leitor explica como abrir no celular', async ({ page }) => {
+	await page.goto('/leitor');
+	await page.getByRole('button', { name: 'iniciar leitura' }).click();
+	await expect(page.getByRole('status')).toContainText('Chrome do Android');
 });
