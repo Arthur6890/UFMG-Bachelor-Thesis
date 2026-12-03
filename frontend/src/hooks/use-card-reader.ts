@@ -18,14 +18,26 @@ export function useCardReader(onRead: (serialNumber: string) => void): boolean {
 	});
 
 	useEffect(() => {
-		const source = new EventSource('/api/card-reads/events');
-		source.onopen = () => setConnected(true);
-		source.onerror = () => setConnected(false);
-		source.onmessage = (event) => {
-			const parsed = parseEvent(event.data);
-			if (parsed?.success) onReadRef.current(parsed.data.serialNumber);
+		let source: EventSource;
+		let retry: ReturnType<typeof setTimeout> | undefined;
+		const connect = () => {
+			source = new EventSource('/api/card-reads/events');
+			source.onopen = () => setConnected(true);
+			source.onerror = () => {
+				setConnected(false);
+				// Depois de erro de rede o navegador reconecta sozinho; depois de resposta de erro (500, 502) ele desiste.
+				if (source.readyState === EventSource.CLOSED) retry = setTimeout(connect, 3000);
+			};
+			source.onmessage = (event) => {
+				const parsed = parseEvent(event.data);
+				if (parsed?.success) onReadRef.current(parsed.data.serialNumber);
+			};
 		};
-		return () => source.close();
+		connect();
+		return () => {
+			clearTimeout(retry);
+			source.close();
+		};
 	}, []);
 
 	return connected;

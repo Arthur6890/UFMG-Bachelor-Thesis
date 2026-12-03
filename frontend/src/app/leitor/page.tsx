@@ -38,7 +38,12 @@ export default function Leitor() {
 			await reader.scan();
 			setScanning(true);
 			setMessage('Encoste a Carteirinha no celular.');
-		} catch {
+		} catch (error) {
+			// NotAllowedError: permissão negada; o resto costuma ser o NFC desligado no celular.
+			if (error instanceof DOMException && error.name !== 'NotAllowedError') {
+				setMessage('Não foi possível usar o NFC. Ligue o NFC do celular e tente de novo.');
+				return;
+			}
 			setMessage(
 				'Sem permissão para usar o NFC. Libere nas configurações do site e tente de novo.',
 			);

@@ -66,7 +66,7 @@ Não há gerenciador de estado global. As telas trocam dados pelo navegador:
 
 | Onde | Chave | Escrita em | Lida por | Conteúdo |
 |---|---|---|---|---|
-| `sessionStorage` | `serialNumber` | `/` | `useUserLookup` (`/dados`) | Número de série digitado. Fica fora da URL por ser dado pessoal |
+| `sessionStorage` | `serialNumber` | `/` | `useUserLookup` (`/dados`) | Número de série lido pelo Leitor. Fica fora da URL por ser dado pessoal |
 | `localStorage` | `userData` | `/dados` | `useUserData` (`/recarga`) | `{ data: { serialNumber, name, surname, balanceCents, profilePhotoUrl } }` |
 | `localStorage` | `userRecharge` | `/recarga` | `useUserRecharge` (`/sucesso`) | Valor em reais, com ponto decimal, como string JSON |
 

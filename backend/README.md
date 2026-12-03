@@ -127,7 +127,7 @@ Corpo: `{ "amountCents": 2550 }` (centavos inteiros, de 1 até `MAX_RECHARGE_CEN
 | 404 | `{ "message": "Usuário não encontrado" }` |
 
 ```bash
-curl -H "Authorization: Bearer $TOTEM_API_KEY" http://127.0.0.1:3001/users/1
+curl -H "Authorization: Bearer $TOTEM_API_KEY" http://127.0.0.1:3001/users/fd:28:30:d5
 curl -X POST -H "Authorization: Bearer $TOTEM_API_KEY" -H "Content-Type: application/json" \
-  -d '{"amountCents":2550}' http://127.0.0.1:3001/users/1/recharges
+  -d '{"amountCents":2550}' http://127.0.0.1:3001/users/fd:28:30:d5/recharges
 ```

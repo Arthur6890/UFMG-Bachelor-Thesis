@@ -10,7 +10,14 @@ export function GET(request: Request) {
 	let stop = () => {};
 	const stream = new ReadableStream<Uint8Array>({
 		start(controller) {
-			const send = (chunk: string) => controller.enqueue(encoder.encode(chunk));
+			const send = (chunk: string) => {
+				// Stream já fechado: esta tela saiu. Sem o catch, o erro impediria a entrega às outras telas.
+				try {
+					controller.enqueue(encoder.encode(chunk));
+				} catch {
+					stop();
+				}
+			};
 			const unsubscribe = subscribeCardReads((serialNumber) =>
 				send(`data: ${JSON.stringify({ serialNumber })}\n\n`),
 			);

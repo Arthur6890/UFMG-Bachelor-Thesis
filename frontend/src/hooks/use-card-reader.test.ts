@@ -4,7 +4,9 @@ import { useCardReader } from './use-card-reader';
 
 // jsdom não tem EventSource: este falso guarda a instância para o teste disparar os eventos.
 class FakeEventSource {
+	static CLOSED = 2;
 	static last: FakeEventSource;
+	readyState = 0;
 	onopen: (() => void) | null = null;
 	onerror: (() => void) | null = null;
 	onmessage: ((event: { data: string }) => void) | null = null;
@@ -44,6 +46,21 @@ describe('useCardReader', () => {
 
 		act(() => FakeEventSource.last.onmessage?.({ data }));
 		expect(onRead).not.toHaveBeenCalled();
+	});
+
+	it('reconecta quando o navegador desiste da conexão (resposta de erro do servidor)', () => {
+		vi.useFakeTimers();
+		renderHook(() => useCardReader(vi.fn()));
+		const first = FakeEventSource.last;
+
+		act(() => {
+			first.readyState = FakeEventSource.CLOSED;
+			first.onerror?.();
+		});
+		act(() => vi.advanceTimersByTime(3000));
+
+		expect(FakeEventSource.last).not.toBe(first);
+		vi.useRealTimers();
 	});
 
 	it('fecha a conexão ao sair da tela', () => {
