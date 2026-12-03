@@ -28,5 +28,5 @@ A tabela `recharges` guarda também o valor, o instante e o resultado da tentati
 
 ## Pendências
 
-- **Retenção:** ainda não há prazo para apagar registros antigos da tabela `recharges`. Definir junto com o deploy (Fase 6).
+- **Retenção:** ainda não há prazo para apagar registros antigos da tabela `recharges`. Precisa ser definido antes de qualquer uso com dados reais.
 - **Fotos:** a URL aponta para fora do sistema (o bucket S3 da versão original provavelmente não existe mais). Hoje nenhum Usuário tem foto, e o Totem mostra as iniciais.
