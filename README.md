@@ -183,6 +183,7 @@ O ADR e o README de `apply`/`destroy` estão na branch. Ela não fica no ar de f
 O projeto continua sendo um protótipo:
 
 - **Sem pagamento:** a Recarga credita o valor sem cobrar nada (Pix e cartão estão fora do escopo).
+- **Rota de recarga sem autenticação própria:** só é segura porque o Totem fica em `127.0.0.1` (ver [seguranca.md](docs/seguranca.md)).
 - **Leitor sem autenticação e UID clonável:** a rota de leitura só é segura porque o Totem fica em `127.0.0.1`, e o UID de um MIFARE Classic pode ser copiado. Um totem real usaria leitura autenticada ([ADR 0004](docs/adr/0004-leitor-nfc.md)).
 - **Leitor só no Chrome do Android:** Web NFC não existe no iPhone nem no desktop.
 - **Sem Débito:** cobrar pelo uso da Carteirinha (a "versão de administrador") fica para outro trabalho.
