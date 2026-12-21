@@ -35,7 +35,7 @@
     "drizzle-orm": "^0.45.4",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
-    "helmet": "^8.3.0",
+    "helmet": "^9.0.0",
     "pg": "^8.23.1",
     "ts-node": "^10.9.1",
     "typescript": "^5.2.2",
